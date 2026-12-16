@@ -77,7 +77,9 @@ No framework, inventory, or database dependencies are required. `ox_lib` is only
 | **Sequence**<br>![Sequence minigame](docs/images/sequence.png) | **Lockpick**<br>![Lockpick minigame](docs/images/lockpick.png) | **Pattern**<br>![Pattern minigame](docs/images/pattern.png) |
 | **Wires**<br>![Wires minigame](docs/images/wires.png) | **Circuit**<br>![Circuit minigame](docs/images/circuit.png) | **Fingerprint**<br>![Fingerprint minigame](docs/images/fingerprint.png) |
 | **Terminal**<br>![Terminal minigame](docs/images/terminal.png) | **FrequencyTuning**<br>![Frequency Tuning minigame](docs/images/frequencytuning.png) | **Safecracker**<br>![Safecracker minigame](docs/images/safecracker.png) |
-| **NetworkHack**<br>![Network Hack minigame](docs/images/networkhack.png) | | |
+| **NetworkHack**<br>![Network Hack minigame](docs/images/networkhack.png) | **PinTumbler**<br>![Pin Tumbler minigame](docs/images/pintumbler.png) | **Binary**<br>![Binary minigame](docs/images/binary.png) |
+| **KeySequence**<br>![Key Sequence minigame](docs/images/keysequence.png) | **ButtonMash**<br>![Button Mash minigame](docs/images/buttonmash.png) | **CardPairs**<br>![Card Pairs minigame](docs/images/cardpairs.png) |
+| **Drift**<br>![Drift minigame](docs/images/drift.png) | **WireCutting**<br>![Wire Cutting minigame](docs/images/wirecutting.png) | |
 
 ## Installation
 
