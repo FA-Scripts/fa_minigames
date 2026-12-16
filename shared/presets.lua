@@ -11,6 +11,11 @@ FAMinigames.FallbackTheme = {
     accent = '#8D4FE8'
 }
 
+-- Visual styles: 'classic' is the original industrial FA look, 'minimal' is the
+-- flat FA look shared with FA Pausemenu.
+FAMinigames.Styles = { 'classic', 'minimal' }
+FAMinigames.FallbackStyle = 'classic'
+
 FAMinigames.FallbackSounds = {
     enabled = true,
     volume = 0.6

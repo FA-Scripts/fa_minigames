@@ -15,6 +15,9 @@ local DEFAULT_PRESET = FAMinigames.DefaultPreset
 local FALLBACK_THEME = FAMinigames.FallbackTheme
 local FALLBACK_SOUNDS = FAMinigames.FallbackSounds
 local TIMEOUT_LIMITS = FAMinigames.TimeoutLimits
+local FALLBACK_STYLE = FAMinigames.FallbackStyle
+local STYLES = {}
+for _, name in ipairs(FAMinigames.Styles) do STYLES[name] = true end
 
 -- Options that only make sense on the Lua side and must never reach the NUI.
 local LUA_ONLY_OPTIONS = {
@@ -57,6 +60,12 @@ local function readCoords(value)
         return { x = x, y = y, z = z }
     end
     return nil
+end
+
+local function normalizeStyle(configured, requested)
+    if type(requested) == 'string' and STYLES[requested:lower()] then return requested:lower() end
+    if type(configured) == 'string' and STYLES[configured:lower()] then return configured:lower() end
+    return FALLBACK_STYLE
 end
 
 local function normalizeSounds(configured, requested)
@@ -112,6 +121,7 @@ local function normalizeOptions(game, options)
         accent = normalizeHexColor(requestedTheme.accent, accentColor)
     }
     normalized.sounds = normalizeSounds(config.Sounds, input.sounds)
+    normalized.style = normalizeStyle(config.Style, input.style)
 
     local localeName = type(input.locale) == 'string' and input.locale or config.Locale
     local locales = type(Locales) == 'table' and Locales or {}

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./games.css";
+import "./minimal.css";
 import {
   NetworkHack,
   Safecracker,
@@ -133,6 +134,9 @@ type PreviewLocale = keyof typeof previewData.locales;
 const previewLocales = Object.keys(previewData.locales) as PreviewLocale[];
 const readPreviewLocale = (value: string | null): PreviewLocale =>
   previewLocales.find((name) => name === value) ?? "en";
+// Visual style from shared/presets.lua ('classic' or 'minimal').
+const readStyle = (value: unknown, fallback = previewData.style) =>
+  previewData.styles.find((name) => name === value) ?? fallback;
 const drillStartPosition = -12;
 
 async function nuiCallback(
@@ -686,9 +690,11 @@ function App() {
     browserParams.get('preset') === 'easy' ? 'easy' : browserParams.get('preset') === 'hard' ? 'hard' : 'medium');
   const [language, setLanguage] = useState<PreviewLocale>(readPreviewLocale(browserParams.get('locale')));
   const [selection, setSelection] = useState<Game>(browserMockGame);
+  const [previewStyle, setPreviewStyle] = useState(readStyle(browserParams.get('style')));
   const [game, setGame] = useState<Game | null>(isBrowser ? browserMockGame : null);
   const initialOptions = () => ({ ...previewData.presets[browserMockGame][preset],
-    compact: browserMockCompact, theme: browserMockTheme, locale: previewData.locales[language] });
+    compact: browserMockCompact, theme: browserMockTheme, locale: previewData.locales[language],
+    style: previewStyle, sounds: previewData.sounds });
   const [options, setOptions] = useState<Record<string, unknown>>(initialOptions);
   const [requestId, setRequestId] = useState('browser-preview');
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
@@ -745,15 +751,16 @@ function App() {
     }
   }, [closeSession, game, options, requestId]);
 
-  const startPreview = (nextGame = selection, nextPreset = preset, nextLanguage = language) => {
+  const startPreview = (nextGame = selection, nextPreset = preset, nextLanguage = language, nextStyle = previewStyle) => {
     const id = `browser-${++generation.current}`;
     gate.current.open(id);
     session.current = id;
     setSelection(nextGame);
     setPreset(nextPreset);
     setLanguage(nextLanguage);
+    setPreviewStyle(nextStyle);
     setOptions({ ...previewData.presets[nextGame][nextPreset], compact: browserMockCompact,
-      theme: browserMockTheme, locale: previewData.locales[nextLanguage] });
+      theme: browserMockTheme, locale: previewData.locales[nextLanguage], style: nextStyle, sounds: previewData.sounds });
     setResult(null);
     setRequestId(id);
     setGame(nextGame);
@@ -810,7 +817,7 @@ function App() {
 
   if (!game && !isBrowser) return null;
   const themeStyle = createThemeStyle(options);
-  return <main className="overlay" style={themeStyle}>
+  return <main className="overlay" data-style={readStyle(options.style, previewData.fallbackStyle)} style={themeStyle}>
     <div className="grain" />
     {isBrowser && <nav className="preview-toolbar" aria-label={text('previewTitle', 'Minigame preview')}>
       <label>{text('previewGame', 'Game')}<select value={selection} onChange={event => {
@@ -822,6 +829,7 @@ function App() {
         if (next === 'easy' || next === 'medium' || next === 'hard') startPreview(selection, next);
       }}><option>easy</option><option>medium</option><option>hard</option></select></label>
       <label>{text('previewLocale', 'Language')}<select value={language} onChange={event => startPreview(selection, preset, readPreviewLocale(event.target.value))}>{previewLocales.map(name => <option key={name}>{name}</option>)}</select></label>
+      <label>{text('previewStyle', 'Style')}<select value={previewStyle} onChange={event => startPreview(selection, preset, language, readStyle(event.target.value))}>{previewData.styles.map(name => <option key={name}>{name}</option>)}</select></label>
       <button onClick={() => startPreview()}>{text('previewRestart', 'Restart')}</button>
       <output aria-live="polite">{result ? `${text('previewResult', 'Result')}: ${JSON.stringify(result)}` : text('previewRunning', 'Game in progress')}</output>
     </nav>}

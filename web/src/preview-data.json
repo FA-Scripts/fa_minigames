@@ -228,6 +228,12 @@
     "enabled": true,
     "volume": 0.6
   },
+  "style": "classic",
+  "styles": [
+    "classic",
+    "minimal"
+  ],
+  "fallbackStyle": "classic",
   "locales": {
     "en": {
       "cancel": "CANCEL",
@@ -311,6 +317,7 @@
       "previewRestart": "Restart",
       "previewResult": "Result",
       "previewRunning": "Game in progress",
+      "previewStyle": "Style",
       "previewTitle": "Minigame preview",
       "safeAccepted": "POSITION ACCEPTED",
       "safeClockwise": "CLOCKWISE - D",
@@ -432,6 +439,7 @@
       "previewRestart": "Uruchom ponownie",
       "previewResult": "Wynik",
       "previewRunning": "Gra w toku",
+      "previewStyle": "Styl",
       "previewTitle": "Podgląd minigier",
       "safeAccepted": "POZYCJA ZALICZONA",
       "safeClockwise": "ZGODNIE Z ZEGAREM - D",

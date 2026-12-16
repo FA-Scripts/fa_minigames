@@ -43,6 +43,9 @@ return encode({
   fallbackTheme = FAMinigames.FallbackTheme,
   theme = Config.Theme,
   sounds = Config.Sounds or FAMinigames.FallbackSounds,
+  style = Config.Style or FAMinigames.FallbackStyle,
+  styles = FAMinigames.Styles,
+  fallbackStyle = FAMinigames.FallbackStyle,
   locales = Locales
 })
 `;
@@ -74,6 +77,10 @@ for (const [name, locale] of Object.entries(data.locales)) {
 }
 
 const hex = /^#[0-9a-f]{6}$/i;
+// Lua arrays come back as objects keyed "1", "2", ...
+const styles = Object.keys(data.styles).sort((a, b) => a - b).map((key) => data.styles[key]);
+const style = styles.includes(String(data.style).toLowerCase()) ? String(data.style).toLowerCase() : data.fallbackStyle;
+
 const theme = {
   main: hex.test(data.theme?.main ?? '') ? data.theme.main.toUpperCase() : data.fallbackTheme.main,
   accent: hex.test(data.theme?.accent ?? '') ? data.theme.accent.toUpperCase() : data.fallbackTheme.accent,
@@ -84,5 +91,8 @@ writeFileSync(new URL('web/src/preview-data.json', root), `${JSON.stringify({
   theme,
   fallbackTheme: data.fallbackTheme,
   sounds: data.sounds,
+  style,
+  styles,
+  fallbackStyle: data.fallbackStyle,
   locales: data.locales,
 }, null, 2)}\n`);

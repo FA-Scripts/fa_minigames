@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+- Added the `minimal` visual style: the flat FA look of FA Pausemenu with a plain surface, thin dividers, Montserrat and accent-only highlights, available in every game. Select it with `Config.Style = 'minimal'` or per call with `style = 'minimal'`; `classic` stays the default.
+- The browser preview has a style selector and accepts `?style=minimal`.
+
 ## 1.2.0 - 2026-12-16
 
 - Fixed Keypad losing an accepted code: Escape, timeout or another interruption during the success feedback now returns the validated result instead of `cancelled`.

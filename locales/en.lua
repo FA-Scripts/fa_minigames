@@ -110,6 +110,7 @@ Locales.en = {
     keypadClearLabel = 'Clear code',
     previewGame = 'Game',
     previewPreset = 'Difficulty',
+    previewStyle = 'Style',
     previewLocale = 'Language',
     previewRestart = 'Restart',
     previewResult = 'Result',

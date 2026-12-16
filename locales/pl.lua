@@ -110,6 +110,7 @@ Locales.pl = {
     keypadClearLabel = 'Wyczyść kod',
     previewGame = 'Gra',
     previewPreset = 'Trudność',
+    previewStyle = 'Styl',
     previewLocale = 'Język',
     previewRestart = 'Uruchom ponownie',
     previewResult = 'Wynik',

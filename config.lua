@@ -3,6 +3,10 @@ Config = {}
 Config.Locale = 'en'
 Config.Debug = false
 
+-- 'classic' = original industrial FA look, 'minimal' = flat FA look (like FA Pausemenu).
+-- Can be overridden per call with `style = 'minimal'`.
+Config.Style = 'classic'
+
 -- Hex colours only (#RRGGBB). These defaults apply to every minigame.
 Config.Theme = {
     main = '#0B0B0F',

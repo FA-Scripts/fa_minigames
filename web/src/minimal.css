@@ -1,0 +1,980 @@
+/*
+ * FA Minimal style: the flat FA look shared with FA Pausemenu.
+ * Enabled with Config.Style = 'minimal' or per call `style = 'minimal'`.
+ * Every rule is scoped to .overlay[data-style="minimal"] so the classic style
+ * stays untouched. Colours still come from Config.Theme (main = surface,
+ * accent = highlights).
+ */
+
+@font-face {
+  font-family: "FA Montserrat";
+  src: url("./fonts/Montserrat-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+.overlay[data-style="minimal"] {
+  --m-text: #f7f7fb;
+  --m-muted: rgba(247, 247, 251, .58);
+  --m-faint: rgba(247, 247, 251, .36);
+  --m-line: rgba(255, 255, 255, .06);
+  --m-line-strong: rgba(255, 255, 255, .12);
+  --m-hover: rgba(255, 255, 255, .04);
+  --m-field: rgba(255, 255, 255, .025);
+  --m-accent: var(--theme-accent);
+  --m-accent-soft: rgba(var(--theme-accent-rgb), .16);
+  --m-on-accent: var(--theme-accent-ink);
+  --m-ok: #2ed3a3;
+  --m-bad: #ff4d5e;
+  --m-warn: #ffb340;
+  --m-radius: 12px;
+  --m-radius-sm: 8px;
+  --m-shadow: 0 6px 20px rgba(0, 0, 0, .28), 0 24px 60px rgba(0, 0, 0, .32);
+
+  color: var(--m-text);
+  font-family: "FA Montserrat", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, .25), rgba(0, 0, 0, .55));
+}
+
+.overlay[data-style="minimal"] .game-session * {
+  font-family: "FA Montserrat", "Segoe UI", sans-serif !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Decoration that only belongs to the classic style. */
+.overlay[data-style="minimal"] .grain,
+.overlay[data-style="minimal"] .panel-screw,
+.overlay[data-style="minimal"] .fa-keypad__screw,
+.overlay[data-style="minimal"] .fa-keypad__glow,
+.overlay[data-style="minimal"] .fa-keypad__speaker,
+.overlay[data-style="minimal"] .skillbar__scale,
+.overlay[data-style="minimal"] .sequence-grid button i,
+.overlay[data-style="minimal"] .wire-board__channel i {
+  display: none;
+}
+
+.overlay[data-style="minimal"] .mini-panel::before,
+.overlay[data-style="minimal"] .fa-keypad::after,
+.overlay[data-style="minimal"] .fingerprint__scanner::before {
+  content: none;
+}
+
+@keyframes minimal-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Shared shell                                                        */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .mini-panel,
+.overlay[data-style="minimal"] .fa-keypad,
+.overlay[data-style="minimal"] .drill-game {
+  color: var(--m-text);
+  border: 1px solid var(--m-line);
+  border-radius: 16px;
+  background: var(--theme-main);
+  box-shadow: var(--m-shadow);
+  animation: minimal-in .18s ease-out;
+}
+
+.overlay[data-style="minimal"] .mini-panel__header {
+  align-items: flex-end;
+  padding: 26px 28px 20px;
+  border-bottom: 1px solid var(--m-line);
+  background: none;
+}
+
+.overlay[data-style="minimal"] .mini-panel__header span,
+.overlay[data-style="minimal"] .fa-keypad__heading>span,
+.overlay[data-style="minimal"] .drill-kicker {
+  color: var(--m-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.overlay[data-style="minimal"] .mini-panel__header h1,
+.overlay[data-style="minimal"] .drill-game__header h1,
+.overlay[data-style="minimal"] .fa-keypad__heading h1 {
+  margin: 6px 0 0;
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+  text-shadow: none;
+}
+
+.overlay[data-style="minimal"] .mini-panel__header output {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--m-accent);
+  background: var(--m-accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.overlay[data-style="minimal"] .mini-panel__stage {
+  background: none;
+}
+
+.overlay[data-style="minimal"] .mini-panel footer {
+  padding: 16px 28px;
+  border-top: 1px solid var(--m-line);
+  color: var(--m-muted);
+  background: none;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.overlay[data-style="minimal"] .mini-panel.is-compact .mini-panel__header {
+  padding: 16px 22px;
+}
+
+.overlay[data-style="minimal"] .mini-panel.is-compact .mini-panel__header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.overlay[data-style="minimal"] .mini-panel.is-compact footer {
+  padding: 10px 18px;
+}
+
+.overlay[data-style="minimal"] kbd,
+.overlay[data-style="minimal"] .fa-keypad__footer kbd,
+.overlay[data-style="minimal"] .drill-game kbd {
+  min-width: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--m-line-strong);
+  border-radius: 4px;
+  color: var(--m-muted);
+  background: none;
+  box-shadow: none;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.overlay[data-style="minimal"] .action-button,
+.overlay[data-style="minimal"] .lockpick__turn,
+.overlay[data-style="minimal"] .instrument-action {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--m-radius-sm);
+  color: var(--m-on-accent);
+  background: var(--m-accent);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  transition: filter .15s, opacity .15s;
+}
+
+.overlay[data-style="minimal"] .action-button:hover,
+.overlay[data-style="minimal"] .lockpick__turn:hover,
+.overlay[data-style="minimal"] .instrument-action:hover {
+  filter: brightness(1.08);
+}
+
+.overlay[data-style="minimal"] .action-button:active,
+.overlay[data-style="minimal"] .lockpick__turn:active,
+.overlay[data-style="minimal"] .instrument-action:active {
+  transform: none;
+  box-shadow: none;
+  opacity: .88;
+}
+
+.overlay[data-style="minimal"] .instrument-note {
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+html[data-focus-navigation="true"] .overlay[data-style="minimal"] .game-session :focus-visible {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 2px;
+}
+
+/* Tiles shared by Sequence, Pattern, NetworkHack, Circuit and Terminal. */
+.overlay[data-style="minimal"] .sequence-grid button,
+.overlay[data-style="minimal"] .pattern-grid button,
+.overlay[data-style="minimal"] .network-node,
+.overlay[data-style="minimal"] .circuit-grid button,
+.overlay[data-style="minimal"] .terminal-grid button,
+.overlay[data-style="minimal"] .wire-bank button {
+  border: 1px solid var(--m-line);
+  color: var(--m-muted);
+  background: var(--m-field);
+  box-shadow: none;
+  transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+
+.overlay[data-style="minimal"] .sequence-grid button:hover:not(:disabled),
+.overlay[data-style="minimal"] .pattern-grid button:hover:not(:disabled),
+.overlay[data-style="minimal"] .network-node:hover,
+.overlay[data-style="minimal"] .circuit-grid button:hover,
+.overlay[data-style="minimal"] .terminal-grid button:hover,
+.overlay[data-style="minimal"] .wire-bank button:hover:not(:disabled) {
+  border-color: var(--m-line-strong);
+  color: var(--m-text);
+  background: var(--m-hover);
+}
+
+/* ------------------------------------------------------------------ */
+/* Skillbar                                                            */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .skillbar {
+  height: 132px;
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .skillbar::before {
+  inset: calc(50% - 4px) 22px auto;
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-line-strong);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .skillbar__zone {
+  top: calc(50% - 4px);
+  bottom: auto;
+  height: 8px;
+  min-width: 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-accent);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .skillbar__zone b {
+  top: -22px;
+  color: var(--m-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.overlay[data-style="minimal"] .skillbar__needle {
+  top: calc(50% - 15px);
+  bottom: auto;
+  width: 2px;
+  height: 30px;
+  border-radius: 2px;
+  background: var(--m-text);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .skillbar small {
+  bottom: 14px;
+  color: var(--m-faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sequence & Pattern                                                  */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .sequence-console,
+.overlay[data-style="minimal"] .pattern-grid {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .sequence-leds i {
+  width: 6px;
+  height: 6px;
+  background: var(--m-line-strong);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .sequence-leds i.is-confirmed {
+  background: var(--m-accent);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .sequence-grid,
+.overlay[data-style="minimal"] .pattern-grid {
+  gap: 8px;
+}
+
+.overlay[data-style="minimal"] .sequence-grid button,
+.overlay[data-style="minimal"] .pattern-grid button {
+  border-radius: var(--m-radius);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.overlay[data-style="minimal"] .sequence-grid button.is-lit,
+.overlay[data-style="minimal"] .pattern-grid button.is-active,
+.overlay[data-style="minimal"] .network-node.is-safe {
+  border-color: transparent;
+  color: var(--m-on-accent);
+  background: var(--m-accent);
+  box-shadow: none;
+  transform: none;
+}
+
+.overlay[data-style="minimal"] .sequence-grid button.is-pressed {
+  border-color: var(--m-accent);
+  color: var(--m-accent);
+  background: var(--m-accent-soft);
+  box-shadow: none;
+  transform: scale(.97);
+}
+
+/* ------------------------------------------------------------------ */
+/* Lockpick                                                            */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .lockpick__housing {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .lockpick__cylinder {
+  border: 8px solid var(--m-line-strong);
+  background: radial-gradient(circle, var(--theme-main) 0 16%, rgba(255, 255, 255, .05) 17% 48%, rgba(255, 255, 255, .02) 49%);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .lockpick__keyway {
+  background: var(--theme-main);
+}
+
+.overlay[data-style="minimal"] .lockpick__pick {
+  width: 2px;
+  border-radius: 2px;
+  background: var(--m-text);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .lockpick__tension {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--m-muted);
+}
+
+.overlay[data-style="minimal"] .lockpick__meters label {
+  color: var(--m-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.overlay[data-style="minimal"] .lockpick__meters span {
+  height: 4px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--m-line-strong);
+}
+
+.overlay[data-style="minimal"] .lockpick__meters i {
+  border-radius: 999px;
+  background: var(--m-accent);
+}
+
+.overlay[data-style="minimal"] .lockpick__meters label:last-child i {
+  background: var(--m-muted);
+}
+
+/* ------------------------------------------------------------------ */
+/* Wires                                                               */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .wire-board__channel {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .wire-board__channel span {
+  color: var(--m-faint);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.overlay[data-style="minimal"] .wire-bank button {
+  height: 46px;
+  border-radius: var(--m-radius-sm);
+  color: var(--m-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.overlay[data-style="minimal"] .wire-bank button:disabled {
+  opacity: .4;
+}
+
+.overlay[data-style="minimal"] .wire-bank button.is-selected {
+  border-color: var(--m-accent);
+  background: var(--m-accent-soft);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .socket {
+  width: 14px;
+  height: 14px;
+  border-width: 3px;
+  background: var(--theme-main);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .cable {
+  stroke-width: 4;
+  filter: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Circuit                                                             */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .circuit-board {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .circuit-grid button {
+  border-radius: var(--m-radius-sm);
+}
+
+.overlay[data-style="minimal"] .circuit-grid b {
+  width: 7px;
+  height: 7px;
+  background: var(--m-accent);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .trace {
+  background: var(--m-accent);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .trace--n,
+.overlay[data-style="minimal"] .trace--s {
+  left: calc(50% - 1.5px);
+  width: 3px;
+}
+
+.overlay[data-style="minimal"] .trace--e,
+.overlay[data-style="minimal"] .trace--w {
+  top: calc(50% - 1.5px);
+  height: 3px;
+}
+
+.overlay[data-style="minimal"] .circuit-terminal {
+  color: var(--m-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.overlay[data-style="minimal"] .circuit-terminal i {
+  border: 2px solid var(--m-accent);
+  background: var(--theme-main);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Fingerprint                                                         */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .fingerprint__scanner {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .fingerprint__print {
+  overflow: hidden;
+  border-radius: var(--m-radius-sm);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--m-line);
+}
+
+.overlay[data-style="minimal"] .fingerprint__slice button {
+  color: var(--m-muted);
+  background: none;
+}
+
+.overlay[data-style="minimal"] .fingerprint__slice button:hover {
+  color: var(--m-text);
+  background: var(--m-hover);
+}
+
+.overlay[data-style="minimal"] .fingerprint__slice span {
+  background: none;
+}
+
+.overlay[data-style="minimal"] .fingerprint__graphic g {
+  stroke: var(--m-muted);
+  filter: none;
+}
+
+.overlay[data-style="minimal"] .fingerprint__graphic path:nth-child(4n) {
+  stroke: var(--m-muted);
+}
+
+.overlay[data-style="minimal"] .fingerprint__slice span.is-aligned {
+  filter: none;
+}
+
+.overlay[data-style="minimal"] .fingerprint__slice span.is-aligned .fingerprint__graphic g,
+.overlay[data-style="minimal"] .fingerprint__slice span.is-aligned .fingerprint__graphic path {
+  stroke: var(--m-accent);
+}
+
+.overlay[data-style="minimal"] .fingerprint__beam {
+  height: 2px;
+  border-radius: 2px;
+  background: var(--m-accent);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Terminal                                                            */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .terminal {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .terminal__target {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius-sm);
+  color: var(--m-text);
+  background: var(--theme-main);
+}
+
+.overlay[data-style="minimal"] .terminal__target span,
+.overlay[data-style="minimal"] .terminal__target div {
+  color: var(--m-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+
+.overlay[data-style="minimal"] .terminal__target strong {
+  color: var(--m-accent);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.overlay[data-style="minimal"] .terminal__target i {
+  width: 6px;
+  height: 6px;
+  background: var(--m-ok);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .terminal-grid {
+  scrollbar-color: var(--m-line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.overlay[data-style="minimal"] .terminal-grid button {
+  border-radius: var(--m-radius-sm);
+  color: var(--m-text);
+}
+
+.overlay[data-style="minimal"] .terminal-grid button:hover {
+  border-color: var(--m-accent);
+}
+
+.overlay[data-style="minimal"] .terminal-grid button span {
+  color: var(--m-faint);
+  font-size: 9px;
+}
+
+.overlay[data-style="minimal"] .terminal-grid button b {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.overlay[data-style="minimal"] .terminal-grid button i {
+  height: 2px;
+  background: var(--m-accent);
+  opacity: .6;
+}
+
+/* ------------------------------------------------------------------ */
+/* NetworkHack                                                         */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .network-node {
+  border-radius: var(--m-radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.overlay[data-style="minimal"] .network-node.is-current {
+  box-shadow: inset 0 0 0 2px var(--m-text);
+}
+
+.overlay[data-style="minimal"] .network-node.is-error {
+  border: 2px solid var(--m-bad);
+  color: var(--m-bad);
+}
+
+.overlay[data-style="minimal"] .network-node:focus {
+  border-color: var(--m-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Safecracker                                                         */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .safe-dial svg {
+  fill: var(--theme-main);
+  stroke: var(--m-faint);
+  stroke-width: 2;
+}
+
+.overlay[data-style="minimal"] .safe-dial .dial-rim {
+  fill: var(--m-field);
+  stroke: var(--m-line-strong);
+  stroke-width: 2;
+}
+
+.overlay[data-style="minimal"] .safe-dial .dial-pointer {
+  stroke: var(--m-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.overlay[data-style="minimal"] .safe-dial output {
+  color: var(--m-text);
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.overlay[data-style="minimal"] .safe-readout strong {
+  color: var(--m-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.overlay[data-style="minimal"] .safe-readout label,
+.overlay[data-style="minimal"] .tuning-controls label,
+.overlay[data-style="minimal"] .wave-legend {
+  color: var(--m-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+
+.overlay[data-style="minimal"] .tuning-controls output {
+  color: var(--m-text);
+}
+
+.overlay[data-style="minimal"] .safe-readout progress,
+.overlay[data-style="minimal"] .frequency-layout progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--m-line-strong);
+}
+
+.overlay[data-style="minimal"] .safe-readout progress::-webkit-progress-bar,
+.overlay[data-style="minimal"] .frequency-layout progress::-webkit-progress-bar {
+  background: var(--m-line-strong);
+}
+
+.overlay[data-style="minimal"] .safe-readout progress::-webkit-progress-value,
+.overlay[data-style="minimal"] .frequency-layout progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--m-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* FrequencyTuning                                                     */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .wave-legend span:first-child {
+  color: var(--m-text);
+}
+
+.overlay[data-style="minimal"] .frequency-scope {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+}
+
+.overlay[data-style="minimal"] .frequency-scope .scope-grid {
+  stroke: var(--m-line);
+}
+
+.overlay[data-style="minimal"] .wave-reference {
+  stroke: var(--m-faint);
+}
+
+.overlay[data-style="minimal"] .wave-current {
+  stroke: var(--m-accent);
+}
+
+.overlay[data-style="minimal"] .frequency-scope.is-matched {
+  border-color: var(--m-ok);
+}
+
+.overlay[data-style="minimal"] .tuning-controls input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--m-line-strong);
+}
+
+.overlay[data-style="minimal"] .tuning-controls input::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 3px solid var(--theme-main);
+  background: var(--m-accent);
+  box-shadow: 0 0 0 1px var(--m-accent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Keypad                                                              */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .fa-keypad {
+  padding: 26px;
+}
+
+.overlay[data-style="minimal"] .fa-keypad__header {
+  min-height: 0;
+  margin-bottom: 18px;
+}
+
+.overlay[data-style="minimal"] .fa-keypad__display {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .fa-keypad__display-label,
+.overlay[data-style="minimal"] .fa-keypad__display-label small {
+  color: var(--m-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+}
+
+.overlay[data-style="minimal"] .code-slots>span {
+  height: 52px;
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius-sm);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .code-slots>span.is-filled {
+  border-color: var(--m-accent);
+  background: var(--m-accent-soft);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .code-slots i {
+  width: 8px;
+  height: 8px;
+  background: var(--m-accent);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .code-slots.is-error>span {
+  border-color: var(--m-bad);
+  background: rgba(255, 77, 94, .1);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .code-slots.is-error i {
+  background: var(--m-bad);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .code-slots.is-success>span {
+  border-color: var(--m-ok);
+  background: rgba(46, 211, 163, .1);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .code-slots.is-success i {
+  background: var(--m-ok);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .fa-key-grid {
+  gap: 8px;
+}
+
+.overlay[data-style="minimal"] .fa-key {
+  min-height: 58px;
+  border: 1px solid var(--m-line);
+  border-radius: 10px;
+  color: var(--m-text);
+  background: var(--m-field);
+  box-shadow: none;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.overlay[data-style="minimal"] .fa-key:hover,
+html[data-focus-navigation="true"] .overlay[data-style="minimal"] .fa-key:focus-visible {
+  border-color: var(--m-line-strong);
+  color: var(--m-text);
+  background: var(--m-hover);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .fa-key:active {
+  transform: scale(.98);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .fa-key--utility {
+  color: var(--m-muted);
+  font-size: 13px;
+  letter-spacing: .06em;
+}
+
+.overlay[data-style="minimal"] .fa-key--confirm,
+.overlay[data-style="minimal"] .fa-key--confirm:hover,
+html[data-focus-navigation="true"] .overlay[data-style="minimal"] .fa-key--confirm:focus-visible {
+  border-color: transparent;
+  color: var(--m-on-accent);
+  background: var(--m-accent);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .fa-key--confirm:hover {
+  filter: brightness(1.08);
+}
+
+.overlay[data-style="minimal"] .fa-keypad__footer {
+  margin: 18px 2px 0;
+  color: var(--m-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+/* ------------------------------------------------------------------ */
+/* Drill                                                               */
+/* ------------------------------------------------------------------ */
+
+.overlay[data-style="minimal"] .drill-game {
+  padding: 24px 26px 20px;
+}
+
+.overlay[data-style="minimal"] .pin-counter span {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius-sm);
+  color: var(--m-muted);
+  background: var(--m-field);
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.overlay[data-style="minimal"] .pin-counter span.is-current {
+  border-color: var(--m-accent);
+  color: var(--m-accent);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .pin-counter span.is-cleared {
+  border-color: transparent;
+  color: var(--m-on-accent);
+  background: var(--m-accent);
+}
+
+.overlay[data-style="minimal"] .lock-scene {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .drill-status {
+  color: var(--m-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.overlay[data-style="minimal"] .drill-status.is-warning {
+  color: var(--m-bad);
+}
+
+.overlay[data-style="minimal"] .status-light {
+  width: 6px;
+  height: 6px;
+  background: var(--m-ok);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .drill-status.is-warning .status-light {
+  background: var(--m-bad);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .drill-controls {
+  color: var(--m-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+.overlay[data-style="minimal"] .drill-hint {
+  color: var(--m-faint);
+  font-size: 12px;
+}
+
+.overlay[data-style="minimal"] .safe-bolt {
+  display: none;
+}
+
+.overlay[data-style="minimal"] .safe-plate {
+  border: 1px solid var(--m-line-strong);
+  border-radius: var(--m-radius);
+  background: rgba(255, 255, 255, .03);
+  box-shadow: none;
+}
+
+.overlay[data-style="minimal"] .lock-cutaway {
+  border-color: var(--m-line);
+  box-shadow: 0 0 0 1px var(--m-line-strong), inset 0 0 30px rgba(0, 0, 0, .6);
+}
