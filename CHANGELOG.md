@@ -6,6 +6,14 @@ All notable changes to this project are documented here.
 
 - Added the `minimal` visual style: the flat FA look of FA Pausemenu with a plain surface, thin dividers, Montserrat and accent-only highlights, available in every game. Select it with `Config.Style = 'minimal'` or per call with `style = 'minimal'`; `classic` stays the default.
 - The browser preview has a style selector and accepts `?style=minimal`.
+- Added seven minigames, bringing the collection to 20, each with easy/medium/hard presets, option limits, EN/PL texts and both visual styles:
+  - `PinTumbler`: lift pins to the shear line in binding order; the binding pin lifts slower and overshooting oversets it.
+  - `Binary`: flip bits to build the target number over several rounds.
+  - `KeySequence`: press a key sequence with a timer per key.
+  - `ButtonMash`: tap a key to fill a draining charge bar before time runs out.
+  - `CardPairs`: memory card matching with an optional preview.
+  - `Drift`: memorize numbered nodes, then click them in order while they drift and bounce off each other.
+  - `WireCutting`: trace tangled wires with repeating colours from numbered terminals and cut the listed ones in order.
 
 ## 1.2.0 - 2026-12-16
 

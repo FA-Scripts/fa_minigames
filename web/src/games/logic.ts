@@ -142,3 +142,161 @@ export function createCircuit(size: number, random = Math.random) {
   const solutionMoves = route.reduce((sum, cell) => sum + (4 - tiles[cell].rotation) % 4, 0);
   return { tiles, route, moveLimit: Math.max(solutionMoves + size * 2, size * size) };
 }
+
+// ---------------------------------------------------------------------------
+// Binary
+// ---------------------------------------------------------------------------
+
+// Bits are stored most significant first.
+export function bitsValue(bits: boolean[]) {
+  return bits.reduce((sum, bit) => sum * 2 + (bit ? 1 : 0), 0);
+}
+
+// A target that needs at least two set bits, so a single toggle never solves it.
+export function binaryTarget(bits: number, random = Math.random, previous?: number) {
+  const max = 2 ** bits - 1;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const value = 1 + Math.floor(random() * max);
+    const setBits = value.toString(2).split('1').length - 1;
+    if (setBits >= 2 && value !== previous) return value;
+  }
+  return 3;
+}
+
+// ---------------------------------------------------------------------------
+// Pin tumbler
+// ---------------------------------------------------------------------------
+
+export const SHEAR_LINE = 70;
+
+export type PinRelease = 'set' | 'not-binding' | 'missed';
+
+// Result of releasing a lifted pin at `height` (0-100).
+export function pinRelease(height: number, tolerance: number, binding: boolean): PinRelease {
+  if (Math.abs(height - SHEAR_LINE) > tolerance) return 'missed';
+  return binding ? 'set' : 'not-binding';
+}
+
+// Lifting past the shear line by more than the tolerance oversets the pin.
+export function pinOverset(height: number, tolerance: number) {
+  return height > SHEAR_LINE + tolerance + 6;
+}
+
+// ---------------------------------------------------------------------------
+// Card pairs
+// ---------------------------------------------------------------------------
+
+export function createDeck(pairs: number, random = Math.random) {
+  return shuffled(Array.from({ length: pairs * 2 }, (_, index) => Math.floor(index / 2)), random);
+}
+
+// Narrowest column count (3-6) that fills every row and is at least as wide as tall.
+export function deckColumns(cards: number) {
+  for (let columns = 3; columns <= 6; columns++) {
+    if (cards % columns === 0 && columns >= cards / columns) return columns;
+  }
+  return Math.min(6, Math.ceil(Math.sqrt(cards)));
+}
+
+// ---------------------------------------------------------------------------
+// Wire cutting
+// ---------------------------------------------------------------------------
+
+export const WIRE_COLORS = ['red', 'blue', 'yellow'] as const;
+export type WireColor = typeof WIRE_COLORS[number];
+
+export type WireLayout = {
+  // colours[i] / top[i] describe the wire starting at bottom terminal i.
+  colors: WireColor[];
+  top: number[];
+  // Bottom terminals to cut, in order.
+  targets: number[];
+  // Horizontal control points (0-1) that tangle the wires.
+  bends: [number, number][];
+};
+
+// Every colour repeats, so the colour never identifies a wire on its own: the
+// player has to trace it from its numbered terminal to the cut point.
+export function createWireLayout(wires: number, cuts: number, random = Math.random): WireLayout {
+  const colors = shuffled(Array.from({ length: wires }, (_, index) => WIRE_COLORS[index % WIRE_COLORS.length]), random);
+  let top = shuffled(Array.from({ length: wires }, (_, index) => index), random);
+  // Avoid wires that run straight up, they need no tracing.
+  for (let attempt = 0; attempt < 20 && top.some((value, index) => value === index); attempt++) {
+    top = shuffled(top, random);
+  }
+  const targets = shuffled(Array.from({ length: wires }, (_, index) => index), random).slice(0, Math.min(cuts, wires));
+  const bends = Array.from({ length: wires }, () => [0.08 + random() * 0.84, 0.08 + random() * 0.84] as [number, number]);
+  return { colors, top, targets, bends };
+}
+
+// ---------------------------------------------------------------------------
+// Drift
+// ---------------------------------------------------------------------------
+
+export type DriftNode = { x: number; y: number; vx: number; vy: number };
+
+// Places nodes without overlap inside a width x height arena.
+export function placeNodes(count: number, width: number, height: number, radius: number, random = Math.random) {
+  const nodes: { x: number; y: number }[] = [];
+  for (let index = 0; index < count; index++) {
+    let best = { x: width / 2, y: height / 2 };
+    let bestGap = -1;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const candidate = {
+        x: radius + random() * (width - radius * 2),
+        y: radius + random() * (height - radius * 2),
+      };
+      const gap = Math.min(Infinity, ...nodes.map((node) => Math.hypot(node.x - candidate.x, node.y - candidate.y)));
+      if (gap > bestGap) {
+        best = candidate;
+        bestGap = gap;
+      }
+      if (gap >= radius * 3) break;
+    }
+    nodes.push(best);
+  }
+  return nodes;
+}
+
+// Advances nodes by `dt` seconds, bouncing off the walls and each other.
+export function stepNodes(nodes: DriftNode[], dt: number, width: number, height: number, radius: number, frozen: boolean[] = []) {
+  nodes.forEach((node, index) => {
+    if (frozen[index]) return;
+    node.x += node.vx * dt;
+    node.y += node.vy * dt;
+  });
+  for (let a = 0; a < nodes.length; a++) {
+    for (let b = a + 1; b < nodes.length; b++) {
+      if (frozen[a] || frozen[b]) continue;
+      const first = nodes[a];
+      const second = nodes[b];
+      const dx = second.x - first.x;
+      const dy = second.y - first.y;
+      const distance = Math.hypot(dx, dy) || 0.001;
+      if (distance >= radius * 2) continue;
+      const nx = dx / distance;
+      const ny = dy / distance;
+      const approach = (first.vx - second.vx) * nx + (first.vy - second.vy) * ny;
+      if (approach > 0) {
+        // Equal masses: exchange the velocity components along the normal.
+        first.vx -= approach * nx;
+        first.vy -= approach * ny;
+        second.vx += approach * nx;
+        second.vy += approach * ny;
+      }
+      const push = (radius * 2 - distance) / 2;
+      first.x -= nx * push;
+      first.y -= ny * push;
+      second.x += nx * push;
+      second.y += ny * push;
+    }
+  }
+  // Walls last, so a collision push can never move a node outside the arena.
+  nodes.forEach((node, index) => {
+    if (frozen[index]) return;
+    if (node.x < radius) { node.x = radius; node.vx = Math.abs(node.vx); }
+    if (node.x > width - radius) { node.x = width - radius; node.vx = -Math.abs(node.vx); }
+    if (node.y < radius) { node.y = radius; node.vy = Math.abs(node.vy); }
+    if (node.y > height - radius) { node.y = height - radius; node.vy = -Math.abs(node.vy); }
+  });
+}

@@ -15,6 +15,13 @@ import {
   Skillbar,
   Terminal,
   Wires,
+  PinTumbler,
+  Binary,
+  KeySequence,
+  ButtonMash,
+  CardPairs,
+  Drift,
+  WireCutting,
 } from "./games";
 import previewData from "./preview-data.json";
 import { SessionGate } from "./session";
@@ -33,7 +40,14 @@ type Game =
   | "terminal"
   | "networkhack"
   | "safecracker"
-  | "frequencytuning";
+  | "frequencytuning"
+  | "pintumbler"
+  | "binary"
+  | "keysequence"
+  | "buttonmash"
+  | "cardpairs"
+  | "drift"
+  | "wirecutting";
 type Theme = {
   main: string;
   accent: string;
@@ -114,6 +128,13 @@ const gameNames: Game[] = [
   "networkhack",
   "safecracker",
   "frequencytuning",
+  "pintumbler",
+  "binary",
+  "keysequence",
+  "buttonmash",
+  "cardpairs",
+  "drift",
+  "wirecutting",
 ];
 const requestedMockGame = new URLSearchParams(window.location.search).get(
   "game",
@@ -847,6 +868,13 @@ function App() {
       {game === 'networkhack' && <NetworkHack options={options} onComplete={completeStandardGame} />}
       {game === 'safecracker' && <Safecracker options={options} onComplete={completeStandardGame} />}
       {game === 'frequencytuning' && <FrequencyTuning options={options} onComplete={completeStandardGame} />}
+      {game === 'pintumbler' && <PinTumbler options={options} onComplete={completeStandardGame} />}
+      {game === 'binary' && <Binary options={options} onComplete={completeStandardGame} />}
+      {game === 'keysequence' && <KeySequence options={options} onComplete={completeStandardGame} />}
+      {game === 'buttonmash' && <ButtonMash options={options} onComplete={completeStandardGame} />}
+      {game === 'cardpairs' && <CardPairs options={options} onComplete={completeStandardGame} />}
+      {game === 'drift' && <Drift options={options} onComplete={completeStandardGame} />}
+      {game === 'wirecutting' && <WireCutting options={options} onComplete={completeStandardGame} />}
     </div>
   </main>;
 }

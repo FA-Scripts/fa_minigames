@@ -978,3 +978,113 @@ html[data-focus-navigation="true"] .overlay[data-style="minimal"] .fa-key--confi
   border-color: var(--m-line);
   box-shadow: 0 0 0 1px var(--m-line-strong), inset 0 0 30px rgba(0, 0, 0, .6);
 }
+
+/* ------------------------------------------------------------------------- */
+/* New games                                                                 */
+/* ------------------------------------------------------------------------- */
+.overlay[data-style="minimal"] .pin-tumbler__lock,
+.overlay[data-style="minimal"] .drift__arena,
+.overlay[data-style="minimal"] .wire-cutting__board {
+  border: 1px solid var(--m-line-strong);
+  border-radius: var(--m-radius);
+  background: var(--m-field);
+  box-shadow: none;
+}
+.overlay[data-style="minimal"] .pin-tumbler__line { border-top: 1px dashed var(--m-accent); }
+.overlay[data-style="minimal"] .pin-tumbler__line span { color: var(--m-accent); font: 600 9px "FA Montserrat", sans-serif; }
+.overlay[data-style="minimal"] .pin-tumbler__chamber {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius-sm);
+  background: rgba(255, 255, 255, .03);
+}
+.overlay[data-style="minimal"] .pin-tumbler__chamber.is-selected { border-color: var(--m-accent); box-shadow: none; background: var(--m-accent-soft); }
+.overlay[data-style="minimal"] .pin-tumbler__chamber small { color: var(--m-faint); }
+.overlay[data-style="minimal"] .pin-tumbler__chamber.is-selected small { color: var(--m-accent); }
+.overlay[data-style="minimal"] .pin-tumbler__driver { background: rgba(247, 247, 251, .28); }
+.overlay[data-style="minimal"] .pin-tumbler__key { background: var(--m-text); }
+.overlay[data-style="minimal"] .pin-tumbler__chamber.is-set .pin-tumbler__key { background: var(--m-ok); }
+
+.overlay[data-style="minimal"] .binary__readout span,
+.overlay[data-style="minimal"] .button-mash__value span,
+.overlay[data-style="minimal"] .button-mash dt { color: var(--m-muted); letter-spacing: .14em; }
+.overlay[data-style="minimal"] .binary__readout strong { color: var(--m-text); font-weight: 700; }
+.overlay[data-style="minimal"] .binary.is-error .binary__readout strong:first-child { color: var(--m-bad); }
+.overlay[data-style="minimal"] .binary__bits button,
+.overlay[data-style="minimal"] .key-sequence__keys kbd,
+.overlay[data-style="minimal"] .card-pairs__card {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  color: var(--m-faint);
+  background: rgba(255, 255, 255, .03);
+  box-shadow: none;
+}
+.overlay[data-style="minimal"] .binary__bits button:hover,
+.overlay[data-style="minimal"] .card-pairs__card:hover { background: rgba(255, 255, 255, .06); }
+.overlay[data-style="minimal"] .binary__bits small { color: var(--m-faint); }
+.overlay[data-style="minimal"] .binary__bits button.is-on,
+.overlay[data-style="minimal"] .key-sequence__keys kbd.is-current {
+  border-color: var(--m-accent);
+  color: var(--m-on-accent);
+  background: var(--m-accent);
+}
+.overlay[data-style="minimal"] .binary__bits button.is-on small { color: var(--m-on-accent); opacity: .7; }
+.overlay[data-style="minimal"] .key-sequence__keys kbd.is-done { color: var(--m-ok); border-color: rgba(46, 211, 163, .35); background: rgba(46, 211, 163, .08); }
+.overlay[data-style="minimal"] .key-sequence__keys kbd.is-wrong { color: #fff; border-color: var(--m-bad); background: var(--m-bad); }
+
+.overlay[data-style="minimal"] .key-sequence__timer,
+.overlay[data-style="minimal"] .drift__timer,
+.overlay[data-style="minimal"] .button-mash__bar {
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+}
+.overlay[data-style="minimal"] .key-sequence__timer i,
+.overlay[data-style="minimal"] .drift__timer i,
+.overlay[data-style="minimal"] .button-mash__bar i { border-radius: 999px; background: var(--m-accent); }
+.overlay[data-style="minimal"] .button-mash__bar { height: 10px; }
+
+.overlay[data-style="minimal"] .button-mash__key {
+  border: 0;
+  border-radius: 24px;
+  color: var(--m-on-accent);
+  background: var(--m-accent);
+  box-shadow: 0 0 0 8px var(--m-accent-soft);
+  font-weight: 700;
+}
+.overlay[data-style="minimal"] .button-mash__key.is-pressed { transform: scale(.94); box-shadow: 0 0 0 14px var(--m-accent-soft); }
+.overlay[data-style="minimal"] .button-mash__value strong { font-weight: 700; }
+
+.overlay[data-style="minimal"] .card-pairs__card.is-up { color: var(--m-text); border-color: var(--m-line-strong); background: rgba(255, 255, 255, .08); transform: none; }
+.overlay[data-style="minimal"] .card-pairs__card.is-matched { color: var(--m-accent); border-color: transparent; background: var(--m-accent-soft); }
+.overlay[data-style="minimal"] .card-pairs__card.is-miss { color: var(--m-bad); border-color: var(--m-bad); }
+.overlay[data-style="minimal"] .card-pairs__card:focus-visible { outline-color: var(--m-accent); }
+
+.overlay[data-style="minimal"] .drift__arena { background: rgba(255, 255, 255, .02); }
+.overlay[data-style="minimal"] .drift__node { border: 0; background: var(--m-accent); box-shadow: 0 0 0 6px var(--m-accent-soft); font-weight: 700; }
+.overlay[data-style="minimal"] .drift__node:not(.is-revealed) { background: rgba(255, 255, 255, .14); box-shadow: 0 0 0 1px var(--m-line-strong); }
+.overlay[data-style="minimal"] .drift__node.is-done { opacity: .5; color: var(--m-ok); background: rgba(46, 211, 163, .16); box-shadow: 0 0 0 1px rgba(46, 211, 163, .4); }
+.overlay[data-style="minimal"] .drift__node.is-miss { background: var(--m-bad); box-shadow: none; }
+
+.overlay[data-style="minimal"] .wire-cutting__order span { border: 1px solid var(--m-line); border-radius: 999px; padding: 5px 12px; color: var(--m-muted); font: 600 11px "FA Montserrat", sans-serif; }
+.overlay[data-style="minimal"] .wire-cutting__order span.is-current { color: var(--m-accent); border-color: transparent; background: var(--m-accent-soft); }
+.overlay[data-style="minimal"] .wire-cutting__order span.is-done { color: var(--m-ok); border-color: transparent; background: rgba(46, 211, 163, .1); }
+.overlay[data-style="minimal"] .wire-cutting__rail { fill: rgba(255, 255, 255, .05); stroke: none; }
+.overlay[data-style="minimal"] .wire-cutting__wire { stroke-width: 5; }
+.overlay[data-style="minimal"] .wire-cutting__wire.is-red { stroke: #ff4d5e; }
+.overlay[data-style="minimal"] .wire-cutting__wire.is-blue { stroke: #4c9dff; }
+.overlay[data-style="minimal"] .wire-cutting__wire.is-yellow { stroke: #ffb340; }
+.overlay[data-style="minimal"] .wire-cutting__terminal circle { fill: rgba(255, 255, 255, .2); stroke: none; }
+.overlay[data-style="minimal"] .wire-cutting__terminal text,
+.overlay[data-style="minimal"] .wire-cutting__clip text { fill: var(--m-muted); font: 600 12px "FA Montserrat", sans-serif; }
+.overlay[data-style="minimal"] .wire-cutting__clip rect { fill: #1a1b21; stroke: var(--m-line-strong); stroke-width: 1; }
+.overlay[data-style="minimal"] .wire-cutting__clip path { stroke: var(--m-muted); }
+.overlay[data-style="minimal"] .wire-cutting__clip:hover rect,
+.overlay[data-style="minimal"] .wire-cutting__clip:focus-visible rect { fill: var(--m-accent-soft); stroke: var(--m-accent); }
+.overlay[data-style="minimal"] .wire-cutting__clip:hover path,
+.overlay[data-style="minimal"] .wire-cutting__clip:focus-visible path { stroke: var(--m-accent); }
+.overlay[data-style="minimal"] .wire-cutting__clip.is-cut rect { fill: rgba(46, 211, 163, .12); stroke: var(--m-ok); }
+.overlay[data-style="minimal"] .wire-cutting__clip.is-cut path { stroke: var(--m-ok); }
+.overlay[data-style="minimal"] .wire-cutting__clip.is-wrong rect { fill: rgba(255, 77, 94, .2); stroke: var(--m-bad); }
+.overlay[data-style="minimal"] .key-sequence__keys kbd { padding: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; }
+.overlay[data-style="minimal"] .mini-panel.is-compact .key-sequence__keys kbd { font-size: 15px; }

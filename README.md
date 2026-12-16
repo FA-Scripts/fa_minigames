@@ -3,13 +3,13 @@
 ![License](https://img.shields.io/github/license/FA-Scripts/fa_minigames)
 ![Release](https://img.shields.io/github/v/release/FA-Scripts/fa_minigames)
 
-**A free, standalone collection of 13 interactive minigames for FiveM.**
+**A free, standalone collection of 20 interactive minigames for FiveM.**
 
 Easily integrate customizable minigames into your server with simple client-side exports. From lockpicking and drilling to network hacking and safecracking, FA Minigames provides ready-to-use gameplay interactions without requiring a specific framework.
 
 ## Features
 
-- **13 unique minigames** with different gameplay mechanics
+- **20 unique minigames** with different gameplay mechanics
 - **Framework-independent**, compatible with ESX, QBCore, Qbox, and standalone servers
 - **3 difficulty presets** (Easy, Medium, Hard) with per-option overrides
 - **Theme customization**, including global and per-call colors
@@ -61,6 +61,13 @@ No framework, inventory, or database dependencies are required. `ox_lib` is only
 | `NetworkHack` | Memorize a safe route, then navigate adjacent network nodes. |
 | `Safecracker` | Find dial binding positions while alternating turn direction. |
 | `FrequencyTuning` | Match reference frequency and phase, then hold the signal steady. |
+| `PinTumbler` | Lift each pin to the shear line in the lock's binding order. |
+| `Binary` | Flip bits until the binary value matches the target number. |
+| `KeySequence` | Press a sequence of keys, each before its own timer runs out. |
+| `ButtonMash` | Tap a key fast enough to fill a draining charge bar in time. |
+| `CardPairs` | Flip cards two at a time and match every pair of symbols. |
+| `Drift` | Memorize numbered nodes, then click them in order while they drift and bounce. |
+| `WireCutting` | Trace tangled, same-coloured wires from their terminals and cut the right ones in order. |
 
 ## Preview
 
@@ -158,6 +165,13 @@ In the table below, "difficulty N" refers to the numeric `difficulty` option.
 | NetworkHack | 4 × 4, 3 s preview, 2 errors | 5 × 5, 2.2 s preview, 1 error | 6 × 6, 1.5 s preview, no errors |
 | Safecracker | 3 positions, ±10°, 3 errors | 4 positions, ±7°, 2 errors | 5 positions, ±4°, 1 error |
 | FrequencyTuning | 1 round, 8% tolerance, 1 s hold | 2 rounds, 5% tolerance, 1.5 s hold | 3 rounds, 3% tolerance, 2 s hold |
+| PinTumbler | 3 pins, ±10, any order, 3 errors | 4 pins, ±7, binding order, 2 errors | 5 pins, ±5, binding order, 1 error |
+| Binary | 4 bits, 1 round, values and sum shown, 2 errors | 6 bits, 2 rounds, values shown, 1 error | 8 bits, 3 rounds, no hints, no errors |
+| KeySequence | 5 keys from 4, 1.5 s each, 1 error | 8 keys from 6, 1 s each | 10 keys from 8, 0.7 s each |
+| ButtonMash | +8 per press, −8/s, 10 s | +6 per press, −14/s, 8 s | +5 per press, −18/s, 7 s |
+| CardPairs | 4 pairs, 1.5 s preview, 8 misses | 6 pairs, 1 s preview, 6 misses | 8 pairs, no preview, 5 misses |
+| Drift | 4 nodes, speed 1, 1 error | 5 nodes, speed 1.4 | 7 nodes, speed 1.8 |
+| WireCutting | 5 wires, 1 cut, 1 error | 6 wires, 2 cuts | 8 wires, 3 cuts |
 
 ## Complete options reference
 
@@ -195,6 +209,13 @@ Game-specific options and safe ranges:
 | `NetworkHack` | `size` 4–6, `previewDuration` 500–10000 ms, `maxErrors` 0–10 |
 | `Safecracker` | `positions` 1–8, `tolerance` 2–20 degrees, `maxErrors` 0–10 |
 | `FrequencyTuning` | `rounds` 1–8, `tolerance` 1–15 percent of each 0–100 slider, `holdDuration` 250–10000 ms |
+| `PinTumbler` | `pins` 3–7, `tolerance` 2–20 (of 100 pin travel), `maxErrors` 0–10, `bindingOrder` boolean |
+| `Binary` | `bits` 3–10, `rounds` 1–6, `maxErrors` 0–10, `showValues` boolean, `showSum` boolean |
+| `KeySequence` | `length` 3–16, `keys` 4–8 (from W A S D Q E R F), `timePerKey` 300–5000 ms, `maxErrors` 0–10 |
+| `ButtonMash` | `gain` 1–25 percent per press, `drain` 0–60 percent per second, `timeLimit` 2000–60000 ms, `key` a letter or `'random'` (default `E`) |
+| `CardPairs` | `pairs` 3–10, `maxMistakes` 0–50, `previewDuration` 0–10000 ms |
+| `Drift` | `count` 3–9, `speed` 0.3–4, `previewDuration` 1000–10000 ms, `maxErrors` 0–10 |
+| `WireCutting` | `wires` 4–8, `cuts` 1–4, `maxErrors` 0–5 |
 
 Default outer `timeout` per preset:
 
@@ -204,6 +225,13 @@ Default outer `timeout` per preset:
 | `NetworkHack` | 45 s | 40 s | 35 s |
 | `Safecracker` | 60 s | 55 s | 50 s |
 | `FrequencyTuning` | 40 s | 45 s | 50 s |
+| `PinTumbler` | 60 s | 50 s | 45 s |
+| `Binary` | 40 s | 45 s | 50 s |
+| `KeySequence` | 30 s | 30 s | 30 s |
+| `ButtonMash` | 14 s | 12 s | 11 s |
+| `CardPairs` | 60 s | 60 s | 60 s |
+| `Drift` | 30 s | 30 s | 35 s |
+| `WireCutting` | 30 s | 35 s | 40 s |
 
 Example calls:
 
@@ -244,6 +272,42 @@ Applies to `NetworkHack` and `Safecracker`. `maxErrors` is the number of mistake
 - **Controls:** sliders with mouse, arrow keys, Home, and End.
 - **Rules:** keep both sliders within tolerance continuously for `holdDuration`.
 - **Reset:** leaving tolerance (or suspending the browser) restarts the hold.
+
+### PinTumbler
+
+- **Controls:** A/D or arrow keys pick a pin, hold W (or Space, or the mouse on a pin) to lift it, release to drop.
+- **Rules:** release a pin with its key/driver seam on the shear line. With `bindingOrder`, only the currently binding pin sets; it lifts noticeably slower, which is how players find it.
+- **Errors:** lifting far past the line oversets the pin and counts as an error.
+
+### Binary
+
+- **Controls:** click bits or press 1–9 and 0 (bits from the left), Enter to confirm.
+- **Rules:** a wrong confirmation counts as an error. Targets always need at least two set bits.
+
+### KeySequence
+
+- **Controls:** letter keys. Starts after a short "get ready" delay.
+- **Rules:** a wrong key or a key timer running out counts as an error; the sequence then continues.
+
+### ButtonMash
+
+- **Controls:** tap the shown key or click the button. Holding the key does nothing.
+- **Rules:** the bar drains once the first press lands; fill it before `timeLimit`. When only `timeLimit` is given, the outer timeout becomes `timeLimit + 4000`.
+
+### CardPairs
+
+- **Controls:** mouse, or arrow keys and Enter/Space.
+- **Rules:** every flipped pair that does not match counts as a miss.
+
+### Drift
+
+- **Controls:** mouse.
+- **Rules:** numbers show for `previewDuration`, then the nodes hide them and start drifting and bouncing off the walls and each other. Click them in order from 1; found nodes stop and show their number.
+
+### WireCutting
+
+- **Controls:** mouse, or Tab to a clip and Enter/Space.
+- **Rules:** the panel lists terminals in cut order. Follow each wire from its numbered terminal at the bottom to its clip at the top and cut it there. Colours repeat, so the colour alone never identifies a wire. Cutting the wrong wire counts as an error.
 
 ### Sequence, Pattern and Wires
 
@@ -372,7 +436,7 @@ local first = exports.fa_minigames:Circuit({ difficulty = 'easy', queue = true }
 
 ## Result contracts
 
-`Skillbar`, `Sequence`, `Lockpick`, `Pattern`, `Wires`, `Circuit`, `Fingerprint`, `Terminal`, `NetworkHack`, `Safecracker`, and `FrequencyTuning` return:
+Every export except `Drill` and `Keypad` returns:
 
 ```lua
 {
@@ -382,7 +446,7 @@ local first = exports.fa_minigames:Circuit({ difficulty = 'easy', queue = true }
 }
 ```
 
-`NetworkHack`, `Safecracker`, and `FrequencyTuning` also include `data.completedStages` and `data.elapsedMs`. `NetworkHack` and `Safecracker` additionally include `data.errors`. Cancellation, timeout, and `busy` may return no `data`.
+`NetworkHack`, `Safecracker`, and `FrequencyTuning` also include `data.completedStages` and `data.elapsedMs`. `NetworkHack` and `Safecracker` additionally include `data.errors`. The new games report `data.elapsedMs` plus their own counters: `pinsSet`, `roundsCompleted`, `completed`, `fill`/`presses`, `mistakes`, `found` or `cuts`, and `errors` where errors apply. Cancellation, timeout, and `busy` may return no `data`.
 
 > ⚠️ `data` contains diagnostic details such as completed rounds, remaining durability, aligned slices, or selected cells. It is **not** authoritative server state. Never use it to grant rewards.
 
@@ -474,7 +538,7 @@ Examples:
 
 The command is only registered while debug mode is enabled. Its start and result messages appear in the F8 console and, when the standard `chat` resource is running, in chat. Keep `Config.Debug = false` on production servers.
 
-Valid game names are `drill`, `keypad`, `skillbar`, `sequence`, `lockpick`, `pattern`, `wires`, `circuit`, `fingerprint`, `terminal`, `networkhack`, `safecracker`, and `frequencytuning`. Compact mode works with every game.
+Valid game names are `drill`, `keypad`, `skillbar`, `sequence`, `lockpick`, `pattern`, `wires`, `circuit`, `fingerprint`, `terminal`, `networkhack`, `safecracker`, `frequencytuning`, `pintumbler`, `binary`, `keysequence`, `buttonmash`, `cardpairs`, `drift`, and `wirecutting`. Compact mode works with every game.
 
 ## Development
 

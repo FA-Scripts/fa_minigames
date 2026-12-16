@@ -1,5 +1,71 @@
 {
   "presets": {
+    "binary": {
+      "easy": {
+        "bits": 4,
+        "maxErrors": 2,
+        "rounds": 1,
+        "showSum": true,
+        "showValues": true,
+        "timeout": 40000
+      },
+      "hard": {
+        "bits": 8,
+        "maxErrors": 0,
+        "rounds": 3,
+        "showSum": false,
+        "showValues": false,
+        "timeout": 50000
+      },
+      "medium": {
+        "bits": 6,
+        "maxErrors": 1,
+        "rounds": 2,
+        "showSum": false,
+        "showValues": true,
+        "timeout": 45000
+      }
+    },
+    "buttonmash": {
+      "easy": {
+        "drain": 8,
+        "gain": 8,
+        "timeLimit": 10000,
+        "timeout": 14000
+      },
+      "hard": {
+        "drain": 18,
+        "gain": 5,
+        "timeLimit": 7000,
+        "timeout": 11000
+      },
+      "medium": {
+        "drain": 14,
+        "gain": 6,
+        "timeLimit": 8000,
+        "timeout": 12000
+      }
+    },
+    "cardpairs": {
+      "easy": {
+        "maxMistakes": 8,
+        "pairs": 4,
+        "previewDuration": 1500,
+        "timeout": 60000
+      },
+      "hard": {
+        "maxMistakes": 5,
+        "pairs": 8,
+        "previewDuration": 0,
+        "timeout": 60000
+      },
+      "medium": {
+        "maxMistakes": 6,
+        "pairs": 6,
+        "previewDuration": 1000,
+        "timeout": 60000
+      }
+    },
     "circuit": {
       "easy": {
         "size": 3,
@@ -12,6 +78,29 @@
       "medium": {
         "size": 4,
         "timeout": 50000
+      }
+    },
+    "drift": {
+      "easy": {
+        "count": 4,
+        "maxErrors": 1,
+        "previewDuration": 3000,
+        "speed": 1,
+        "timeout": 30000
+      },
+      "hard": {
+        "count": 7,
+        "maxErrors": 0,
+        "previewDuration": 3000,
+        "speed": 1.8,
+        "timeout": 35000
+      },
+      "medium": {
+        "count": 5,
+        "maxErrors": 0,
+        "previewDuration": 3000,
+        "speed": 1.4,
+        "timeout": 30000
       }
     },
     "drill": {
@@ -73,6 +162,29 @@
         "timeout": 30000
       }
     },
+    "keysequence": {
+      "easy": {
+        "keys": 4,
+        "length": 5,
+        "maxErrors": 1,
+        "timePerKey": 1500,
+        "timeout": 30000
+      },
+      "hard": {
+        "keys": 8,
+        "length": 10,
+        "maxErrors": 0,
+        "timePerKey": 700,
+        "timeout": 30000
+      },
+      "medium": {
+        "keys": 6,
+        "length": 8,
+        "maxErrors": 0,
+        "timePerKey": 1000,
+        "timeout": 30000
+      }
+    },
     "lockpick": {
       "easy": {
         "difficulty": 1,
@@ -122,6 +234,29 @@
         "length": 6,
         "previewDuration": 1800,
         "timeout": 35000
+      }
+    },
+    "pintumbler": {
+      "easy": {
+        "bindingOrder": false,
+        "maxErrors": 3,
+        "pins": 3,
+        "timeout": 60000,
+        "tolerance": 10
+      },
+      "hard": {
+        "bindingOrder": true,
+        "maxErrors": 1,
+        "pins": 5,
+        "timeout": 45000,
+        "tolerance": 5
+      },
+      "medium": {
+        "bindingOrder": true,
+        "maxErrors": 2,
+        "pins": 4,
+        "timeout": 50000,
+        "tolerance": 7
       }
     },
     "safecracker": {
@@ -201,6 +336,26 @@
         "timeout": 61000
       }
     },
+    "wirecutting": {
+      "easy": {
+        "cuts": 1,
+        "maxErrors": 1,
+        "timeout": 30000,
+        "wires": 5
+      },
+      "hard": {
+        "cuts": 3,
+        "maxErrors": 0,
+        "timeout": 40000,
+        "wires": 8
+      },
+      "medium": {
+        "cuts": 2,
+        "maxErrors": 0,
+        "timeout": 35000,
+        "wires": 6
+      }
+    },
     "wires": {
       "easy": {
         "channels": 3,
@@ -236,7 +391,25 @@
   "fallbackStyle": "classic",
   "locales": {
     "en": {
+      "binaryBit": "Bit {bit}",
+      "binaryCurrent": "CURRENT",
+      "binaryEyebrow": "REGISTER // FA-91",
+      "binaryInstructions": "Flip the bits until they add up to the target, then confirm. Keys 1-9/0 flip bits, Enter confirms.",
+      "binaryStatus": "ROUND {round}/{rounds} · {errors}/{maxErrors} ERRORS",
+      "binarySubmit": "CONFIRM",
+      "binaryTarget": "TARGET",
+      "binaryTitle": "Convert to binary",
       "cancel": "CANCEL",
+      "cardsCard": "Card {card}",
+      "cardsCardIcon": "Card {card}, symbol {icon}",
+      "cardsEyebrow": "MEMORY BANK // FA-93",
+      "cardsHint": "Flip two cards.",
+      "cardsInstructions": "Flip two cards at a time and find every matching pair. Arrow keys and Enter also work.",
+      "cardsMatch": "PAIR FOUND",
+      "cardsMiss": "NOT A PAIR",
+      "cardsPreview": "MEMORIZE THE CARDS",
+      "cardsStatus": "{found}/{pairs} PAIRS · {mistakes}/{maxMistakes} MISSES",
+      "cardsTitle": "Match the pairs",
       "circuitEyebrow": "POWER ROUTER // FA-24",
       "circuitInput": "INPUT",
       "circuitInstructions": "Build one continuous powered route from INPUT to OUTPUT.",
@@ -245,6 +418,21 @@
       "circuitTile": "Rotate circuit tile {tile}",
       "circuitTitle": "Close the circuit",
       "confirm": "CONFIRM",
+      "cutClip": "Clip {clip}",
+      "cutDone": "HARNESS SAFE",
+      "cutEyebrow": "CHARGE HARNESS // FA-97",
+      "cutInstructions": "Follow the wire from the given terminal to its clip at the top and cut it there. Colours repeat, so trace carefully.",
+      "cutNext": "Cut the wire from terminal {terminal}.",
+      "cutStatus": "CUT {step}/{cuts} · {errors}/{maxErrors} ERRORS",
+      "cutTerminal": "TERMINAL {terminal}",
+      "cutTitle": "Defuse the harness",
+      "driftEyebrow": "TRACKER // FA-95",
+      "driftInstructions": "Memorize the numbers. Once they hide and start drifting, click the nodes in order from 1.",
+      "driftMemorize": "MEMORIZE",
+      "driftNode": "Hidden node",
+      "driftNodeNumber": "Node {number}",
+      "driftStatus": "NEXT {next} · {errors}/{maxErrors} ERRORS",
+      "driftTitle": "Follow the signals",
       "drillAccessible": "Difficulty level {difficulty}. Drill heat {heat} percent. Progress {progress} percent.",
       "drillAlign": "LINE UP PIN {pin}",
       "drillCutting": "CUTTING PIN {pin}",
@@ -287,6 +475,14 @@
       "keypadLabel": "{title} keypad",
       "keypadPrompt": "ENTER SAFE CODE",
       "keypadTitle": "Safe",
+      "keysEyebrow": "INPUT BUFFER // FA-86",
+      "keysInstructions": "Press the highlighted key before its timer runs out. A wrong key counts as an error.",
+      "keysPress": "PRESS {key}",
+      "keysReady": "GET READY...",
+      "keysStatus": "{done}/{length} · {errors}/{maxErrors} ERRORS",
+      "keysTimeout": "TOO SLOW",
+      "keysTitle": "Key sequence",
+      "keysWrong": "WRONG KEY: {key}",
       "lockpickEyebrow": "TUMBLER OVERRIDE // FA-17",
       "lockpickInstructions": "Aim with the mouse or A/D. Hold LMB or SPACE to tension the cylinder.",
       "lockpickIntegrity": "PICK INTEGRITY",
@@ -294,6 +490,14 @@
       "lockpickTitle": "Feel the binding point",
       "lockpickTorque": "TORQUE",
       "lockpickTurn": "HOLD TO TURN",
+      "mashCharge": "CHARGE",
+      "mashDrain": "DRAIN / S",
+      "mashEyebrow": "CHARGE // FA-88",
+      "mashInstructions": "Tap {key} as fast as you can. The charge drains when you slow down. Holding the key does nothing.",
+      "mashKey": "Press {key}",
+      "mashRate": "PRESSES / S",
+      "mashStatus": "{seconds}s LEFT",
+      "mashTitle": "Build the charge",
       "networkAlarm": "ALARM - that node is outside the route. Try another neighbor.",
       "networkEyebrow": "NETWORK // FA-51",
       "networkGrid": "Network nodes",
@@ -311,6 +515,16 @@
       "patternMemorize": "MEMORIZE",
       "patternStatus": "{selected}/{length} SELECTED",
       "patternTitle": "Restore the pattern",
+      "pinEyebrow": "CYLINDER // FA-84",
+      "pinHint": "Lift the selected pin to the line, then let go.",
+      "pinInstructions": "Pick a pin with A/D, hold W to lift it and release on the shear line. The binding pin lifts slower.",
+      "pinLabel": "Pin {pin}",
+      "pinNotBinding": "This pin is not binding yet. Try another one.",
+      "pinOverset": "OVERSET - the pin dropped.",
+      "pinSet": "PIN SET",
+      "pinShearLine": "SHEAR LINE",
+      "pinStatus": "{set}/{pins} SET · {errors}/{maxErrors} ERRORS",
+      "pinTitle": "Set the pins",
       "previewGame": "Game",
       "previewLocale": "Language",
       "previewPreset": "Difficulty",
@@ -358,7 +572,25 @@
       "wiresTitle": "Patch the live harness"
     },
     "pl": {
+      "binaryBit": "Bit {bit}",
+      "binaryCurrent": "OBECNIE",
+      "binaryEyebrow": "REJESTR // FA-91",
+      "binaryInstructions": "Przełączaj bity, aż ich suma da wynik, i zatwierdź. Klawisze 1-9/0 przełączają bity, Enter zatwierdza.",
+      "binaryStatus": "RUNDA {round}/{rounds} · {errors}/{maxErrors} BŁĘDY",
+      "binarySubmit": "ZATWIERDŹ",
+      "binaryTarget": "CEL",
+      "binaryTitle": "Zamień na binarny",
       "cancel": "ANULUJ",
+      "cardsCard": "Karta {card}",
+      "cardsCardIcon": "Karta {card}, symbol {icon}",
+      "cardsEyebrow": "BANK PAMIĘCI // FA-93",
+      "cardsHint": "Odkryj dwie karty.",
+      "cardsInstructions": "Odkrywaj po dwie karty i znajdź wszystkie pary. Działają też strzałki i Enter.",
+      "cardsMatch": "PARA ZNALEZIONA",
+      "cardsMiss": "TO NIE PARA",
+      "cardsPreview": "ZAPAMIĘTAJ KARTY",
+      "cardsStatus": "{found}/{pairs} PARY · {mistakes}/{maxMistakes} PUDŁA",
+      "cardsTitle": "Dopasuj pary",
       "circuitEyebrow": "ROZDZIELNIA // FA-24",
       "circuitInput": "WEJŚCIE",
       "circuitInstructions": "Utwórz ciągłe połączenie między WEJŚCIEM i WYJŚCIEM.",
@@ -367,6 +599,21 @@
       "circuitTile": "Obróć pole obwodu {tile}",
       "circuitTitle": "Zamknij obwód",
       "confirm": "POTWIERDŹ",
+      "cutClip": "Klips {clip}",
+      "cutDone": "WIĄZKA BEZPIECZNA",
+      "cutEyebrow": "WIĄZKA ŁADUNKU // FA-97",
+      "cutInstructions": "Prześledź przewód od podanego zacisku do jego klipsa na górze i przetnij go tam. Kolory się powtarzają, więc patrz uważnie.",
+      "cutNext": "Przetnij przewód z zacisku {terminal}.",
+      "cutStatus": "CIĘCIE {step}/{cuts} · {errors}/{maxErrors} BŁĘDY",
+      "cutTerminal": "ZACISK {terminal}",
+      "cutTitle": "Rozbrój wiązkę",
+      "driftEyebrow": "TRACKER // FA-95",
+      "driftInstructions": "Zapamiętaj numery. Gdy znikną i pola zaczną się ruszać, klikaj je po kolei od 1.",
+      "driftMemorize": "ZAPAMIĘTAJ",
+      "driftNode": "Ukryte pole",
+      "driftNodeNumber": "Pole {number}",
+      "driftStatus": "NASTĘPNY {next} · {errors}/{maxErrors} BŁĘDY",
+      "driftTitle": "Śledź sygnały",
       "drillAccessible": "Poziom trudności {difficulty}. Temperatura wiertła {heat} procent. Postęp {progress} procent.",
       "drillAlign": "USTAW ZAPADKĘ {pin}",
       "drillCutting": "WIERCENIE ZAPADKI {pin}",
@@ -409,6 +656,14 @@
       "keypadLabel": "Klawiatura: {title}",
       "keypadPrompt": "WPISZ KOD SEJFU",
       "keypadTitle": "Sejf",
+      "keysEyebrow": "BUFOR WEJŚCIA // FA-86",
+      "keysInstructions": "Naciśnij podświetlony klawisz, zanim skończy się jego czas. Zły klawisz liczy się jako błąd.",
+      "keysPress": "NACIŚNIJ {key}",
+      "keysReady": "PRZYGOTUJ SIĘ...",
+      "keysStatus": "{done}/{length} · {errors}/{maxErrors} BŁĘDY",
+      "keysTimeout": "ZA WOLNO",
+      "keysTitle": "Sekwencja klawiszy",
+      "keysWrong": "ZŁY KLAWISZ: {key}",
       "lockpickEyebrow": "OBEJŚCIE ZAMKA // FA-17",
       "lockpickInstructions": "Celuj myszą lub A/D. Przytrzymaj LPM lub SPACJĘ, aby przekręcić zamek.",
       "lockpickIntegrity": "STAN WYTRYCHA",
@@ -416,6 +671,14 @@
       "lockpickTitle": "Znajdź punkt oporu",
       "lockpickTorque": "NAPRĘŻENIE",
       "lockpickTurn": "PRZYTRZYMAJ, ABY OBRÓCIĆ",
+      "mashCharge": "ŁADUNEK",
+      "mashDrain": "SPADEK / S",
+      "mashEyebrow": "ŁADOWANIE // FA-88",
+      "mashInstructions": "Klikaj {key} jak najszybciej. Ładunek spada, gdy zwolnisz. Przytrzymanie klawisza nic nie daje.",
+      "mashKey": "Naciśnij {key}",
+      "mashRate": "NACIŚNIĘCIA / S",
+      "mashStatus": "ZOSTAŁO {seconds}s",
+      "mashTitle": "Naładuj",
       "networkAlarm": "ALARM - ten węzeł nie należy do trasy. Spróbuj innego sąsiada.",
       "networkEyebrow": "SIEĆ // FA-51",
       "networkGrid": "Węzły sieci",
@@ -433,6 +696,16 @@
       "patternMemorize": "ZAPAMIĘTAJ",
       "patternStatus": "ZAZNACZONO {selected}/{length}",
       "patternTitle": "Odtwórz wzór",
+      "pinEyebrow": "BĘBENEK // FA-84",
+      "pinHint": "Podnieś wybraną zapadkę do linii i puść.",
+      "pinInstructions": "Wybierz zapadkę A/D, przytrzymaj W, aby ją podnieść, i puść na linii podziału. Blokująca zapadka podnosi się wolniej.",
+      "pinLabel": "Zapadka {pin}",
+      "pinNotBinding": "Ta zapadka jeszcze nie blokuje. Spróbuj innej.",
+      "pinOverset": "ZA WYSOKO - zapadka opadła.",
+      "pinSet": "ZAPADKA USTAWIONA",
+      "pinShearLine": "LINIA PODZIAŁU",
+      "pinStatus": "{set}/{pins} USTAWIONE · {errors}/{maxErrors} BŁĘDY",
+      "pinTitle": "Ustaw zapadki",
       "previewGame": "Gra",
       "previewLocale": "Język",
       "previewPreset": "Trudność",

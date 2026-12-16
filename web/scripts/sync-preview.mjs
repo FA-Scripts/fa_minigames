@@ -68,7 +68,7 @@ for (const [name, source] of chunks) {
 const data = JSON.parse(to_jsstring(lua.lua_tostring(state, -1)));
 lua.lua_close(state);
 
-if (Object.keys(data.presets).length !== 13) throw new Error('Expected presets for thirteen games');
+if (Object.keys(data.presets).length !== 20) throw new Error('Expected presets for twenty games');
 if (!data.locales.en) throw new Error('The English locale is required');
 for (const [name, locale] of Object.entries(data.locales)) {
   for (const key of Object.keys(data.locales.en)) {

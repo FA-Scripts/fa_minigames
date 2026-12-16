@@ -85,6 +85,41 @@ FAMinigames.Presets = {
         medium = { rounds = 2, tolerance = 5, holdDuration = 1500, timeout = 45000 },
         hard = { rounds = 3, tolerance = 3, holdDuration = 2000, timeout = 50000 }
     },
+    pintumbler = {
+        easy = { pins = 3, tolerance = 10, maxErrors = 3, bindingOrder = false, timeout = 60000 },
+        medium = { pins = 4, tolerance = 7, maxErrors = 2, bindingOrder = true, timeout = 50000 },
+        hard = { pins = 5, tolerance = 5, maxErrors = 1, bindingOrder = true, timeout = 45000 }
+    },
+    binary = {
+        easy = { bits = 4, rounds = 1, maxErrors = 2, showValues = true, showSum = true, timeout = 40000 },
+        medium = { bits = 6, rounds = 2, maxErrors = 1, showValues = true, showSum = false, timeout = 45000 },
+        hard = { bits = 8, rounds = 3, maxErrors = 0, showValues = false, showSum = false, timeout = 50000 }
+    },
+    keysequence = {
+        easy = { length = 5, keys = 4, timePerKey = 1500, maxErrors = 1, timeout = 30000 },
+        medium = { length = 8, keys = 6, timePerKey = 1000, maxErrors = 0, timeout = 30000 },
+        hard = { length = 10, keys = 8, timePerKey = 700, maxErrors = 0, timeout = 30000 }
+    },
+    buttonmash = {
+        easy = { gain = 8, drain = 8, timeLimit = 10000, timeout = 14000 },
+        medium = { gain = 6, drain = 14, timeLimit = 8000, timeout = 12000 },
+        hard = { gain = 5, drain = 18, timeLimit = 7000, timeout = 11000 }
+    },
+    cardpairs = {
+        easy = { pairs = 4, maxMistakes = 8, previewDuration = 1500, timeout = 60000 },
+        medium = { pairs = 6, maxMistakes = 6, previewDuration = 1000, timeout = 60000 },
+        hard = { pairs = 8, maxMistakes = 5, previewDuration = 0, timeout = 60000 }
+    },
+    drift = {
+        easy = { count = 4, speed = 1, previewDuration = 3000, maxErrors = 1, timeout = 30000 },
+        medium = { count = 5, speed = 1.4, previewDuration = 3000, maxErrors = 0, timeout = 30000 },
+        hard = { count = 7, speed = 1.8, previewDuration = 3000, maxErrors = 0, timeout = 35000 }
+    },
+    wirecutting = {
+        easy = { wires = 5, cuts = 1, maxErrors = 1, timeout = 30000 },
+        medium = { wires = 6, cuts = 2, maxErrors = 0, timeout = 35000 },
+        hard = { wires = 8, cuts = 3, maxErrors = 0, timeout = 40000 }
+    },
     terminal = {
         easy = { entries = 12, rounds = 2, refreshInterval = 10000, timeLimit = 60000, timeout = 61000 },
         medium = { entries = 20, rounds = 3, refreshInterval = 10000, timeLimit = 60000, timeout = 61000 },
@@ -96,5 +131,12 @@ FAMinigames.Presets = {
 FAMinigames.OptionLimits = {
     networkhack = { size = { 4, 6, true }, previewDuration = { 500, 10000, true }, maxErrors = { 0, 10, true } },
     safecracker = { positions = { 1, 8, true }, tolerance = { 2, 20 }, maxErrors = { 0, 10, true } },
-    frequencytuning = { rounds = { 1, 8, true }, tolerance = { 1, 15 }, holdDuration = { 250, 10000, true } }
+    frequencytuning = { rounds = { 1, 8, true }, tolerance = { 1, 15 }, holdDuration = { 250, 10000, true } },
+    pintumbler = { pins = { 3, 7, true }, tolerance = { 2, 20 }, maxErrors = { 0, 10, true } },
+    binary = { bits = { 3, 10, true }, rounds = { 1, 6, true }, maxErrors = { 0, 10, true } },
+    keysequence = { length = { 3, 16, true }, keys = { 4, 8, true }, timePerKey = { 300, 5000, true }, maxErrors = { 0, 10, true } },
+    buttonmash = { gain = { 1, 25 }, drain = { 0, 60 }, timeLimit = { 2000, 60000, true } },
+    cardpairs = { pairs = { 3, 10, true }, maxMistakes = { 0, 50, true }, previewDuration = { 0, 10000, true } },
+    drift = { count = { 3, 9, true }, speed = { 0.3, 4 }, previewDuration = { 1000, 10000, true }, maxErrors = { 0, 10, true } },
+    wirecutting = { wires = { 4, 8, true }, cuts = { 1, 4, true }, maxErrors = { 0, 5, true } }
 }

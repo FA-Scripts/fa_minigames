@@ -107,6 +107,11 @@ local function normalizeOptions(game, options)
         normalized.timeout = finiteNumber(tonumber(normalized.timeLimit), 60000, 5000, 300000, true) + 1000
     end
 
+    -- ButtonMash ends itself at timeLimit; keep the outer timeout a little longer.
+    if game == 'buttonmash' and input.timeLimit ~= nil and input.timeout == nil then
+        normalized.timeout = normalized.timeLimit + 4000
+    end
+
     normalized.timeout = finiteNumber(tonumber(normalized.timeout), preset.timeout or 45000,
         TIMEOUT_LIMITS[1], TIMEOUT_LIMITS[2], true)
 
@@ -343,6 +348,13 @@ local function terminal(options) return playStandardGame('terminal', options) en
 local function networkhack(options) return playStandardGame('networkhack', options) end
 local function safecracker(options) return playStandardGame('safecracker', options) end
 local function frequencytuning(options) return playStandardGame('frequencytuning', options) end
+local function pintumbler(options) return playStandardGame('pintumbler', options) end
+local function binary(options) return playStandardGame('binary', options) end
+local function keysequence(options) return playStandardGame('keysequence', options) end
+local function buttonmash(options) return playStandardGame('buttonmash', options) end
+local function cardpairs(options) return playStandardGame('cardpairs', options) end
+local function drift(options) return playStandardGame('drift', options) end
+local function wirecutting(options) return playStandardGame('wirecutting', options) end
 local function cancel()
     cancelQueued()
     cancelActiveGame('cancelled')
@@ -362,7 +374,14 @@ local DEBUG_GAMES = {
     terminal = terminal,
     networkhack = networkhack,
     safecracker = safecracker,
-    frequencytuning = frequencytuning
+    frequencytuning = frequencytuning,
+    pintumbler = pintumbler,
+    binary = binary,
+    keysequence = keysequence,
+    buttonmash = buttonmash,
+    cardpairs = cardpairs,
+    drift = drift,
+    wirecutting = wirecutting
 }
 
 local DEBUG_PRESETS = {
@@ -386,7 +405,7 @@ if Config.Debug == true then
 
         if not game then
             debugMessage('Usage: /faminigame <game> [easy|medium|hard] [compact]')
-            debugMessage('Games: drill, keypad, skillbar, sequence, lockpick, pattern, wires, circuit, fingerprint, terminal, networkhack, safecracker, frequencytuning')
+            debugMessage('Games: drill, keypad, skillbar, sequence, lockpick, pattern, wires, circuit, fingerprint, terminal, networkhack, safecracker, frequencytuning, pintumbler, binary, keysequence, buttonmash, cardpairs, drift, wirecutting')
             return
         end
 
@@ -443,6 +462,13 @@ exports('Terminal', terminal)
 exports('NetworkHack', networkhack)
 exports('Safecracker', safecracker)
 exports('FrequencyTuning', frequencytuning)
+exports('PinTumbler', pintumbler)
+exports('Binary', binary)
+exports('KeySequence', keysequence)
+exports('ButtonMash', buttonmash)
+exports('CardPairs', cardpairs)
+exports('Drift', drift)
+exports('WireCutting', wirecutting)
 exports('Cancel', cancel)
 exports('IsActive', isActive)
 
