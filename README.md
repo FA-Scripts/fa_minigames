@@ -572,7 +572,7 @@ The browser keypad accepts `1234` as its preview success code.
 ### Publishing a release
 
 1. Bump `version` in `fxmanifest.lua` (and `web/package.json`) and add a `## x.y.z - date` section to `CHANGELOG.md`.
-2. Commit, then push a matching tag: `git tag v1.2.0` and `git push origin v1.2.0`.
+2. Commit, then push a matching tag: `git tag v1.3.0` and `git push origin v1.3.0`.
 
 The [Release workflow](.github/workflows/release.yml) builds the NUI from source, packs only the runtime files (`fxmanifest.lua`, `config.lua`, `client`, `shared`, `locales`, `web/dist`, `LICENSE`, `README.md`) into `fa_minigames.zip` with a top-level `fa_minigames` folder, and attaches it to the release. If the release does not exist yet, it is created with the matching CHANGELOG section as notes. Publishing a release from the GitHub UI triggers the same packaging, and the workflow can be re-run manually for an existing tag. It fails if the tag does not match the `fxmanifest.lua` version or if a file referenced by the manifest is missing.
 

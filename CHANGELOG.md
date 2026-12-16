@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 1.3.0 - 2026-12-16
 
 - Added the `minimal` visual style: the flat FA look of FA Pausemenu with a plain surface, thin dividers, Montserrat and accent-only highlights, available in every game. Select it with `Config.Style = 'minimal'` or per call with `style = 'minimal'`; `classic` stays the default.
 - The browser preview has a style selector and accepts `?style=minimal`.
