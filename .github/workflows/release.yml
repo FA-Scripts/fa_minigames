@@ -1,0 +1,58 @@
+name: Release
+
+# Builds the NUI from source and attaches a drag & drop fa_minigames.zip to the
+# GitHub release. Runs when a v* tag is pushed (the release is created from the
+# matching CHANGELOG section if it does not exist yet) or when a release is
+# published in the GitHub UI. Can be re-run manually for an existing tag.
+on:
+  push:
+    tags:
+      - 'v*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to package, e.g. v1.2.0
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build NUI
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Package resource
+        run: bash .github/scripts/package-release.sh "$TAG"
+
+      - name: Publish release asset
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file build/release-notes.md
+          fi
+          gh release upload "$TAG" build/fa_minigames.zip --clobber
