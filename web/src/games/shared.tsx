@@ -86,6 +86,60 @@ export function GamePanel({
   );
 }
 
+export type Cue = "success" | "fail" | "error" | "step";
+
+const cueTones: Record<Cue, { frequencies: number[]; type: OscillatorType; gap: number; length: number }> = {
+  success: { frequencies: [520, 760], type: "square", gap: 0.13, length: 0.1 },
+  fail: { frequencies: [220, 150], type: "sawtooth", gap: 0.16, length: 0.14 },
+  error: { frequencies: [220, 170], type: "square", gap: 0.13, length: 0.1 },
+  step: { frequencies: [640], type: "triangle", gap: 0, length: 0.06 },
+};
+
+let audioContext: AudioContext | null = null;
+
+function readSounds(options: Record<string, unknown>) {
+  const sounds =
+    options.sounds && typeof options.sounds === "object"
+      ? (options.sounds as Record<string, unknown>)
+      : {};
+  const volume = Number(sounds.volume);
+  return {
+    enabled: sounds.enabled !== false,
+    volume: Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0.6,
+  };
+}
+
+// Short synthesized cues; silently skipped when Web Audio is unavailable.
+export function playCue(options: Record<string, unknown>, cue: Cue) {
+  const { enabled, volume } = readSounds(options);
+  if (!enabled || volume <= 0) return;
+  try {
+    audioContext ??= new AudioContext();
+    const context = audioContext;
+    if (context.state === "suspended") void context.resume();
+    const tone = cueTones[cue];
+    const now = context.currentTime;
+    const end = now + tone.gap * (tone.frequencies.length - 1) + tone.length + 0.2;
+    const gain = context.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, 0.125 * volume), now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    gain.connect(context.destination);
+    tone.frequencies.forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const startsAt = now + index * tone.gap;
+      oscillator.type = tone.type;
+      oscillator.frequency.setValueAtTime(frequency, startsAt);
+      oscillator.connect(gain);
+      oscillator.start(startsAt);
+      oscillator.stop(startsAt + tone.length);
+    });
+    window.setTimeout(() => gain.disconnect(), (end - now) * 1000 + 50);
+  } catch {
+    // Audio feedback is optional when the embedded browser blocks Web Audio.
+  }
+}
+
 export function rangeStyle(value: number) {
   return { "--value": value } as CSSProperties;
 }

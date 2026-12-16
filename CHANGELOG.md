@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here.
 
+## 1.2.0 - 2026-12-16
+
+- Fixed Keypad losing an accepted code: Escape, timeout or another interruption during the success feedback now returns the validated result instead of `cancelled`.
+- Sessions are cancelled when the resource that started them stops, so the player is no longer left stuck in the NUI.
+- Validators and `canContinue` callbacks passed from other resources as function references are now accepted.
+- The 600 s outer `timeout` cap now applies to every game.
+- Fixed Lockpick reporting its result on every tick after finishing and keeping tension after focus loss; Skillbar ignores held-key auto-repeat; Drill completion uses the shared session guard.
+- Terminal tokens are always four characters, and decoys are unique and never equal the target.
+- NetworkHack and Circuit routes prefer moves towards the exit and are capped in length (e.g. 6 × 6 now 11–17 nodes instead of up to 35), making difficulty consistent between sessions.
+- Added `Config.Interrupt` (death, ragdoll), per-call `canContinue`, `coords` + `maxDistance` (reason `interrupted`), `queue = true`, and the `IsActive` export.
+- Added `Config.Sounds` and per-call `sounds` with cues for success, failure, errors and completed steps in every game.
+- Compact mode now works in every game.
+- Added keyboard controls for Sequence (1–6), Pattern (arrow keys + Enter) and Wires (click/Enter a lead, then its bus).
+- Translated the remaining hard-coded Wires and Pattern labels.
+- Presets, option limits and fallback colours moved to `shared/presets.lua`; the browser preview now executes the Lua files with fengari instead of parsing them with regular expressions, and lists every locale.
+
 ## 1.1.0 - 2026-11-05
 
 - Fixed configurable theme colours across outlines, highlights, button states and tinted surfaces; removed root-level aliases that kept the default palette after per-session overrides.

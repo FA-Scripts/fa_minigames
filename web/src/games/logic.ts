@@ -20,13 +20,18 @@ export function neighbors(index: number, size: number) {
     row < size - 1 ? index + size : -1, column > 0 ? index - 1 : -1].filter(value => value >= 0);
 }
 
-// A randomized DFS tree guarantees a simple path between opposite corners.
-export function createRoute(size: number, random = Math.random): number[] {
+// A randomized DFS guarantees a simple path between opposite corners. Moves
+// towards the exit are preferred so routes wander a little without snaking
+// across the whole board.
+function randomRoute(size: number, random: () => number): number[] {
+  const goal = size * size - 1;
   const visited = new Set<number>([0]);
   const route = [0];
-  while (route[route.length - 1] !== size * size - 1) {
+  while (route[route.length - 1] !== goal) {
     const head = route[route.length - 1];
-    const next = shuffled(neighbors(head, size).filter(cell => !visited.has(cell)), random)[0];
+    const options = shuffled(neighbors(head, size).filter(cell => !visited.has(cell)), random);
+    const forward = options.filter(cell => cell > head);
+    const next = forward.length && random() < 0.5 ? forward[0] : options[0];
     if (next === undefined) {
       route.pop();
     } else {
@@ -35,6 +40,23 @@ export function createRoute(size: number, random = Math.random): number[] {
     }
   }
   return route;
+}
+
+// The shortest corner-to-corner route has 2 * size - 1 cells. Small boards
+// keep every route so they still have enough variety.
+export function maxRouteLength(size: number) {
+  if (size <= 3) return size * size;
+  return 2 * size - 1 + 2 * Math.floor(size / 2);
+}
+
+export function createRoute(size: number, random = Math.random): number[] {
+  const limit = maxRouteLength(size);
+  let best = randomRoute(size, random);
+  for (let attempt = 0; attempt < 40 && best.length > limit; attempt++) {
+    const candidate = randomRoute(size, random);
+    if (candidate.length < best.length) best = candidate;
+  }
+  return best;
 }
 
 export function networkStep(route: number[], completed: number, errors: number, maxErrors: number, selected: number, size: number) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { advanceHold, numberOption, tuningMatches } from './logic';
-import { GamePanel, localeText, type GameProps } from './shared';
+import { GamePanel, localeText, playCue, type GameProps } from './shared';
 
 function createTarget() {
   return { frequency: 15 + Math.random() * 70, phase: 15 + Math.random() * 70 };
@@ -51,6 +51,7 @@ export function FrequencyTuning({ options, onComplete }: GameProps) {
             finished.current = true;
             onComplete(true, { completedStages: next, elapsedMs: Math.round(now - started.current) });
           } else {
+            playCue(options, 'step');
             setTarget(createTarget());
             setFrequency(0);
             setPhase(0);
@@ -61,9 +62,9 @@ export function FrequencyTuning({ options, onComplete }: GameProps) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [holdDuration, onComplete, rounds]);
+  }, [holdDuration, onComplete, options, rounds]);
 
-  return <GamePanel eyebrow={text('frequencyEyebrow', 'SIGNAL // FA-73')} title={text('frequencyTitle', 'Tune the carrier')}
+  return <GamePanel compact={options.compact === true} eyebrow={text('frequencyEyebrow', 'SIGNAL // FA-73')} title={text('frequencyTitle', 'Tune the carrier')}
     status={localeText(options, 'frequencyStatus', 'CHANNEL {round}/{rounds}', { round: Math.min(completed + 1, rounds), rounds })}
     instructions={text('frequencyInstructions', 'Match frequency and phase to the reference. Keep both aligned until the signal locks.')}
     cancelLabel={text('cancel', 'CANCEL')}>

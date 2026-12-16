@@ -1,25 +1,88 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+// Builds web/src/preview-data.json by executing the resource's real Lua files
+// (shared/presets.lua, config.lua, locales/*.lua) with fengari, so the browser
+// preview never drifts from what the client sends in-game.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import fengari from 'fengari';
 
+const { lua, lauxlib, lualib, to_luastring, to_jsstring } = fengari;
 const root = new URL('../../', import.meta.url);
-const lua = readFileSync(new URL('client/main.lua', root), 'utf8');
-const presets = {};
-for (const [, game, body] of lua.matchAll(/^    (\w+) = \{\r?\n(.*?)^    \}/gms)) {
-  const variants = {};
-  for (const [, preset, values] of body.matchAll(/(easy|medium|hard) = \{([^}]+)\}/g)) {
-    variants[preset] = Object.fromEntries([...values.matchAll(/(\w+) = (\d+)/g)].map(([, key, value]) => [key, Number(value)]));
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+
+const localeFiles = readdirSync(new URL('locales/', root))
+  .filter((name) => name.endsWith('.lua'))
+  .sort();
+
+const encoder = `
+local function encode(value)
+  local kind = type(value)
+  if kind == 'table' then
+    local keys = {}
+    for key in pairs(value) do keys[#keys + 1] = tostring(key) end
+    table.sort(keys)
+    local parts = {}
+    for _, key in ipairs(keys) do
+      local item = value[key]
+      if item == nil then item = value[tonumber(key)] end
+      parts[#parts + 1] = string.format('%q', key) .. ':' .. encode(item)
+    end
+    return '{' .. table.concat(parts, ',') .. '}'
+  elseif kind == 'string' then
+    return '"' .. value:gsub('[%c"\\\\]', function(char)
+      return string.format('\\\\u%04x', string.byte(char))
+    end) .. '"'
+  elseif kind == 'number' then
+    if math.type(value) == 'integer' then return string.format('%d', value) end
+    return string.format('%.14g', value)
+  elseif kind == 'boolean' then
+    return tostring(value)
+  end
+  return 'null'
+end
+return encode({
+  presets = FAMinigames.Presets,
+  fallbackTheme = FAMinigames.FallbackTheme,
+  theme = Config.Theme,
+  sounds = Config.Sounds or FAMinigames.FallbackSounds,
+  locales = Locales
+})
+`;
+
+const chunks = [
+  ['shared/presets.lua', read('shared/presets.lua')],
+  ['config.lua', read('config.lua')],
+  ...localeFiles.map((name) => [`locales/${name}`, read(`locales/${name}`)]),
+  ['encoder', encoder],
+];
+
+const state = lauxlib.luaL_newstate();
+lualib.luaL_openlibs(state);
+for (const [name, source] of chunks) {
+  const status = lauxlib.luaL_loadbuffer(state, to_luastring(source), null, to_luastring(`@${name}`));
+  if (status !== lua.LUA_OK || lua.lua_pcall(state, 0, name === 'encoder' ? 1 : 0, 0) !== lua.LUA_OK) {
+    throw new Error(`Failed to execute ${name}: ${to_jsstring(lua.lua_tostring(state, -1))}`);
   }
-  if (Object.keys(variants).length) presets[game] = variants;
 }
-if (Object.keys(presets).length !== 13) throw new Error('Expected presets for thirteen games');
+const data = JSON.parse(to_jsstring(lua.lua_tostring(state, -1)));
+lua.lua_close(state);
 
-const locales = {};
-for (const name of ['en', 'pl']) {
-  const source = readFileSync(new URL(`locales/${name}.lua`, root), 'utf8').replace(/\r/g, '');
-  locales[name] = Object.fromEntries([...source.matchAll(/^    (\w+) = '((?:[^'\\]|\\.)*)',?$/gm)]
-    .map(([, key, value]) => [key, value.replace(/\\'/g, "'").replace(/\\n/g, '\n').replace(/\\\\/g, '\\')]));
-}
-for (const key of Object.keys(locales.en)) {
-  if (!(key in locales.pl)) throw new Error(`Missing Polish translation: ${key}`);
+if (Object.keys(data.presets).length !== 13) throw new Error('Expected presets for thirteen games');
+if (!data.locales.en) throw new Error('The English locale is required');
+for (const [name, locale] of Object.entries(data.locales)) {
+  for (const key of Object.keys(data.locales.en)) {
+    if (!(key in locale)) throw new Error(`Missing ${name} translation: ${key}`);
+  }
 }
 
-writeFileSync(new URL('web/src/preview-data.json', root), `${JSON.stringify({ presets, locales }, null, 2)}\n`);
+const hex = /^#[0-9a-f]{6}$/i;
+const theme = {
+  main: hex.test(data.theme?.main ?? '') ? data.theme.main.toUpperCase() : data.fallbackTheme.main,
+  accent: hex.test(data.theme?.accent ?? '') ? data.theme.accent.toUpperCase() : data.fallbackTheme.accent,
+};
+
+writeFileSync(new URL('web/src/preview-data.json', root), `${JSON.stringify({
+  presets: data.presets,
+  theme,
+  fallbackTheme: data.fallbackTheme,
+  sounds: data.sounds,
+  locales: data.locales,
+}, null, 2)}\n`);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { clampOption, GamePanel, localeText, type GameProps, rangeStyle } from "./shared";
+import { clampOption, GamePanel, localeText, playCue, type GameProps, rangeStyle } from "./shared";
 
 export function Skillbar({ options, onComplete }: GameProps) {
   const difficulty = clampOption(options, "difficulty", 3, 1, 5);
@@ -28,6 +28,7 @@ export function Skillbar({ options, onComplete }: GameProps) {
       position >= target.current && position <= target.current + width;
     if (!hit) return onComplete(false, { roundsCompleted: round - 1 });
     if (round >= rounds) return onComplete(true, { roundsCompleted: rounds });
+    playCue(options, "step");
     setRound((value) => value + 1);
     target.current = 8 + Math.random() * (84 - width);
   };
@@ -36,6 +37,7 @@ export function Skillbar({ options, onComplete }: GameProps) {
     const key = (event: KeyboardEvent) => {
       if (event.code !== "Space") return;
       event.preventDefault();
+      if (event.repeat) return;
       stop();
     };
     window.addEventListener("keydown", key);

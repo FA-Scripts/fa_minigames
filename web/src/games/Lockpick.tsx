@@ -9,6 +9,7 @@ export function Lockpick({ options, onComplete }: GameProps) {
   const [tension, setTension] = useState(0);
   const [durability, setDurability] = useState(100);
   const turning = useRef(false);
+  const finished = useRef(false);
   const state = useRef({ angle, tension, durability });
   state.current = { angle, tension, durability };
 
@@ -16,6 +17,7 @@ export function Lockpick({ options, onComplete }: GameProps) {
 
   useEffect(() => {
     const timer = window.setInterval(() => {
+      if (finished.current) return;
       const current = state.current;
       const distance = Math.abs(current.angle - target);
       const nextTension = turning.current
@@ -34,10 +36,13 @@ export function Lockpick({ options, onComplete }: GameProps) {
       const nextDurability = Math.max(0, current.durability - damage);
       setTension(nextTension);
       setDurability(nextDurability);
-      if (nextTension >= 100 && distance <= tolerance)
+      if (nextTension >= 100 && distance <= tolerance) {
+        finished.current = true;
         onComplete(true, { durability: Math.round(nextDurability) });
-      if (nextDurability <= 0)
+      } else if (nextDurability <= 0) {
+        finished.current = true;
         onComplete(false, { angle: Math.round(current.angle) });
+      }
     }, 40);
     return () => window.clearInterval(timer);
   }, [difficulty, onComplete, target, tolerance]);
@@ -56,11 +61,18 @@ export function Lockpick({ options, onComplete }: GameProps) {
     const keyUp = (event: KeyboardEvent) => {
       if (event.code === "Space") turning.current = false;
     };
+    const release = () => {
+      turning.current = false;
+    };
     window.addEventListener("keydown", keyDown);
     window.addEventListener("keyup", keyUp);
+    window.addEventListener("blur", release);
+    window.addEventListener("pointerup", release);
     return () => {
       window.removeEventListener("keydown", keyDown);
       window.removeEventListener("keyup", keyUp);
+      window.removeEventListener("blur", release);
+      window.removeEventListener("pointerup", release);
     };
   }, []);
 

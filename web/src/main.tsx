@@ -17,7 +17,7 @@ import {
 } from "./games";
 import previewData from "./preview-data.json";
 import { SessionGate } from "./session";
-import { localeText } from "./games/shared";
+import { localeText, playCue } from "./games/shared";
 
 type Game =
   | "drill"
@@ -38,10 +38,8 @@ type Theme = {
   accent: string;
 };
 
-const defaultTheme: Theme = {
-  main: "#0B0B0F",
-  accent: "#8D4FE8",
-};
+// Generated from shared/presets.lua by scripts/sync-preview.mjs.
+const defaultTheme: Theme = previewData.fallbackTheme;
 
 const hexColorPattern = /^#[0-9a-f]{6}$/i;
 
@@ -128,9 +126,13 @@ const browserMockCompact = ["true", "1"].includes(
 );
 const browserParams = new URLSearchParams(window.location.search);
 const browserMockTheme = {
-  main: readHexColor(`#${browserParams.get("main") ?? ""}`, defaultTheme.main),
-  accent: readHexColor(`#${browserParams.get("accent") ?? ""}`, defaultTheme.accent),
+  main: readHexColor(`#${browserParams.get("main") ?? ""}`, previewData.theme.main),
+  accent: readHexColor(`#${browserParams.get("accent") ?? ""}`, previewData.theme.accent),
 };
+type PreviewLocale = keyof typeof previewData.locales;
+const previewLocales = Object.keys(previewData.locales) as PreviewLocale[];
+const readPreviewLocale = (value: string | null): PreviewLocale =>
+  previewLocales.find((name) => name === value) ?? "en";
 const drillStartPosition = -12;
 
 async function nuiCallback(
@@ -166,12 +168,10 @@ async function nuiCallback(
 
 function Drill({
   options,
-  onClose,
-  requestId,
+  onComplete,
 }: {
   options: Record<string, unknown>;
-  onClose: () => void;
-  requestId: string;
+  onComplete: (success: boolean) => void;
 }) {
   const difficulty = Math.min(Math.max(Number(options.difficulty) || 2, 1), 5);
   const pinContacts = [0, 28, 56, 84];
@@ -192,13 +192,12 @@ function Drill({
   const finished = useRef(false);
 
   const complete = useCallback(
-    async (success: boolean) => {
+    (success: boolean) => {
       if (finished.current) return;
       finished.current = true;
-      await nuiCallback("complete", { game: "drill", requestId, success });
-      onClose();
+      onComplete(success);
     },
-    [onClose, requestId],
+    [onComplete],
   );
 
   useEffect(() => {
@@ -258,8 +257,8 @@ function Drill({
       stateRef.current = next;
       setDrillState(next);
 
-      if (heat >= 100) void complete(false);
-      if (depth >= 100) void complete(true);
+      if (heat >= 100) complete(false);
+      else if (depth >= 100) complete(true);
     }, 50);
 
     return () => window.clearInterval(tick);
@@ -337,7 +336,7 @@ function Drill({
   } as React.CSSProperties;
 
   return (
-    <section className="drill-game" aria-label={localeText(options, "drillLabel", "Drill minigame")}>
+    <section className={`drill-game${options.compact === true ? " is-compact" : ""}`} aria-label={localeText(options, "drillLabel", "Drill minigame")}>
       <header className="drill-game__header">
         <div>
           <span className="drill-kicker">{localeText(options, "drillKicker", "DEPOSIT LOCK // 4 PIN")}</span>
@@ -501,33 +500,10 @@ function Keypad({
     return () => { mounted.current = false; };
   }, []);
 
-  const playFeedbackTone = useCallback((kind: "success" | "error") => {
-    try {
-      const context = new AudioContext();
-      const gain = context.createGain();
-      const now = context.currentTime;
-      const frequencies = kind === "success" ? [520, 760] : [220, 170];
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.075, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
-      gain.connect(context.destination);
-
-      frequencies.forEach((frequency, index) => {
-        const oscillator = context.createOscillator();
-        const startsAt = now + index * 0.13;
-        oscillator.type = "square";
-        oscillator.frequency.setValueAtTime(frequency, startsAt);
-        oscillator.connect(gain);
-        oscillator.start(startsAt);
-        oscillator.stop(startsAt + 0.1);
-      });
-
-      window.setTimeout(() => void context.close(), 420);
-    } catch {
-      // Audio feedback is optional when the embedded browser blocks Web Audio.
-    }
-  }, []);
+  const playFeedbackTone = useCallback(
+    (kind: "success" | "error") => playCue(options, kind),
+    [options],
+  );
 
   const submit = useCallback(async () => {
     if (code.length !== 4 || submissionPending.current || feedback) return;
@@ -571,7 +547,7 @@ function Keypad({
         setSubmitting(false);
       }
     }
-  }, [code, feedback, onClose, playFeedbackTone, requestId, submitting]);
+  }, [code, feedback, onClose, playFeedbackTone, requestId]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -593,7 +569,7 @@ function Keypad({
   };
 
   return (
-    <section className="fa-keypad" aria-label={localeText(options, "keypadLabel", "{title} keypad", { title })}>
+    <section className={`fa-keypad${options.compact === true ? " is-compact" : ""}`} aria-label={localeText(options, "keypadLabel", "{title} keypad", { title })}>
       <div className="fa-keypad__glow" aria-hidden="true" />
       <span
         className="fa-keypad__screw fa-keypad__screw--tl"
@@ -708,7 +684,7 @@ function Keypad({
 function App() {
   const [preset, setPreset] = useState<'easy' | 'medium' | 'hard'>(
     browserParams.get('preset') === 'easy' ? 'easy' : browserParams.get('preset') === 'hard' ? 'hard' : 'medium');
-  const [language, setLanguage] = useState<'en' | 'pl'>(browserParams.get('locale') === 'pl' ? 'pl' : 'en');
+  const [language, setLanguage] = useState<PreviewLocale>(readPreviewLocale(browserParams.get('locale')));
   const [selection, setSelection] = useState<Game>(browserMockGame);
   const [game, setGame] = useState<Game | null>(isBrowser ? browserMockGame : null);
   const initialOptions = () => ({ ...previewData.presets[browserMockGame][preset],
@@ -761,12 +737,13 @@ function App() {
   const close = useCallback(() => closeSession(requestId), [closeSession, requestId]);
   const completeStandardGame = useCallback(async (success: boolean, data?: Record<string, unknown>) => {
     if (!game || !gate.current.claim(requestId)) return;
+    playCue(options, success ? 'success' : 'fail');
     try {
       await nuiCallback('complete', { game, requestId, success, data: data ?? {} });
     } finally {
       closeSession(requestId);
     }
-  }, [closeSession, game, requestId]);
+  }, [closeSession, game, options, requestId]);
 
   const startPreview = (nextGame = selection, nextPreset = preset, nextLanguage = language) => {
     const id = `browser-${++generation.current}`;
@@ -844,12 +821,12 @@ function App() {
         const next = event.target.value;
         if (next === 'easy' || next === 'medium' || next === 'hard') startPreview(selection, next);
       }}><option>easy</option><option>medium</option><option>hard</option></select></label>
-      <label>{text('previewLocale', 'Language')}<select value={language} onChange={event => startPreview(selection, preset, event.target.value === 'pl' ? 'pl' : 'en')}><option>en</option><option>pl</option></select></label>
+      <label>{text('previewLocale', 'Language')}<select value={language} onChange={event => startPreview(selection, preset, readPreviewLocale(event.target.value))}>{previewLocales.map(name => <option key={name}>{name}</option>)}</select></label>
       <button onClick={() => startPreview()}>{text('previewRestart', 'Restart')}</button>
       <output aria-live="polite">{result ? `${text('previewResult', 'Result')}: ${JSON.stringify(result)}` : text('previewRunning', 'Game in progress')}</output>
     </nav>}
     <div key={requestId} className="game-session">
-      {game === 'drill' && <Drill options={options} onClose={close} requestId={requestId} />}
+      {game === 'drill' && <Drill options={options} onComplete={completeStandardGame} />}
       {game === 'keypad' && <Keypad options={options} onClose={close} requestId={requestId} />}
       {game === 'skillbar' && <Skillbar options={options} onComplete={completeStandardGame} />}
       {game === 'sequence' && <Sequence options={options} onComplete={completeStandardGame} />}

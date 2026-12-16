@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clampOption, GamePanel, localeText, type GameProps } from "./shared";
 
 const RIDGES = [
@@ -61,13 +61,17 @@ export function Fingerprint({ options, onComplete }: GameProps) {
         slice === index ? (value + direction + 5) % 5 : value,
       ),
     );
+  const scanTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(scanTimer.current), []);
   const scan = () => {
+    if (scanning) return;
     setScanning(true);
-    window.setTimeout(() => onComplete(aligned === slices, { aligned }), 650);
+    scanTimer.current = window.setTimeout(() => onComplete(aligned === slices, { aligned }), 650);
   };
 
   return (
     <GamePanel
+      compact={options.compact === true}
       eyebrow={localeText(options, "fingerprintEyebrow", "FORENSIC READER // FA-31")}
       title={localeText(options, "fingerprintTitle", "Reconstruct the print")}
       status={scanning ? localeText(options, "fingerprintScanning", "SCANNING") : localeText(options, "fingerprintStatus", "{aligned}/{slices} ALIGNED", { aligned, slices })}

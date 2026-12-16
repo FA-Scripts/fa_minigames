@@ -1504,3 +1504,16 @@ html[data-focus-navigation="true"] .game-session :focus-visible {
   border-radius: 50%;
   background: var(--theme-accent);
 }
+
+.wire-bank button.is-selected {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 1px var(--theme-accent), 0 0 18px rgba(var(--theme-accent-rgb), .28)
+}
+
+/* Compact mode for the non-panel games: drop decorative copy, keep controls. */
+.drill-game.is-compact .drill-kicker,
+.drill-game.is-compact .drill-hint,
+.fa-keypad.is-compact .fa-keypad__heading span,
+.fa-keypad.is-compact .fa-keypad__speaker {
+  display: none
+}

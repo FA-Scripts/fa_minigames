@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { GamePanel, localeText, type GameProps } from './shared';
+import { GamePanel, localeText, playCue, type GameProps } from './shared';
 import { createRoute, neighbors, networkStep, numberOption } from './logic';
 
 export function NetworkHack({ options, onComplete }: GameProps) {
@@ -24,8 +24,13 @@ export function NetworkHack({ options, onComplete }: GameProps) {
   const select = (cell: number) => {
     if (preview || finished.current) return;
     const next = networkStep(route, state.completed, state.errors, maxErrors, cell, size);
-    if (next.errors > state.errors) setLastError(cell);
-    else if (next.completed > state.completed) setLastError(null);
+    if (next.errors > state.errors) {
+      setLastError(cell);
+      if (!next.failed) playCue(options, 'error');
+    } else if (next.completed > state.completed) {
+      setLastError(null);
+      if (next.completed < route.length) playCue(options, 'step');
+    }
     setState(next);
     if (next.failed || next.completed === route.length) {
       finished.current = true;
@@ -37,7 +42,7 @@ export function NetworkHack({ options, onComplete }: GameProps) {
   };
 
   return (
-    <GamePanel eyebrow={text('networkEyebrow', 'NETWORK // FA-51')} title={text('networkTitle', 'Trace the safe route')}
+    <GamePanel compact={options.compact === true} eyebrow={text('networkEyebrow', 'NETWORK // FA-51')} title={text('networkTitle', 'Trace the safe route')}
       status={preview ? text('networkPreview', 'MEMORIZE THE ROUTE') : localeText(options, 'networkStatus', '{errors}/{maxErrors} ERRORS', { errors: state.errors, maxErrors })}
       instructions={text('networkInstructions', 'Memorize the route. Select adjacent nodes with the mouse or arrow keys and Enter.')}
       cancelLabel={text('cancel', 'CANCEL')}>

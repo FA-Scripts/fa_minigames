@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { clampOption, GamePanel, localeText, shuffle, type GameProps } from "./shared";
+import { clampOption, GamePanel, localeText, playCue, shuffle, type GameProps } from "./shared";
 
-function makeCode() {
-  return Math.random().toString(36).slice(2, 6).toUpperCase();
+const CODE_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+function makeCode(exclude?: string) {
+  let code = "";
+  do {
+    code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join("");
+  } while (code === exclude);
+  return code;
 }
+// Decoys are unique and never equal to the target token.
 function makeBoard(target: string, count: number) {
-  return shuffle([target, ...Array.from({ length: count - 1 }, makeCode)]);
+  const codes = new Set([target]);
+  while (codes.size < count) codes.add(makeCode());
+  return shuffle([...codes]);
 }
 
 export function Terminal({ options, onComplete }: GameProps) {
@@ -63,7 +72,8 @@ export function Terminal({ options, onComplete }: GameProps) {
       finished.current = true;
       return onComplete(true, { roundsCompleted: rounds });
     }
-    const nextTarget = makeCode();
+    playCue(options, "step");
+    const nextTarget = makeCode(target);
     setRound((value) => value + 1);
     setTarget(nextTarget);
     setEntries(makeBoard(nextTarget, count));
@@ -73,6 +83,7 @@ export function Terminal({ options, onComplete }: GameProps) {
   const seconds = Math.ceil(clock.remaining / 1000);
   return (
     <GamePanel
+      compact={options.compact === true}
       eyebrow={localeText(options, "terminalEyebrow", "PACKET SNIFFER // FA-40")}
       title={localeText(options, "terminalTitle", "Trace the access token")}
       status={localeText(options, "terminalStatus", "TRACE {round}/{rounds}", { round, rounds })}

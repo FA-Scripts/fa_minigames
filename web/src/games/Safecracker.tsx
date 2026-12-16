@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { angleDistance, numberOption, safePositionMatches, safeTurnOutcome } from './logic';
-import { GamePanel, localeText, type GameProps } from './shared';
+import { GamePanel, localeText, playCue, type GameProps } from './shared';
 
 export function Safecracker({ options, onComplete }: GameProps) {
   const positions = numberOption(options.positions, 4, 1, 8, true);
@@ -32,6 +32,7 @@ export function Safecracker({ options, onComplete }: GameProps) {
       direction.current = 0;
       setErrors(nextErrors);
       setFeedback(text('safeWrongDirection', 'WRONG DIRECTION — turn the dial as indicated.'));
+      if (nextErrors <= maxErrors) playCue(options, 'error');
       if (nextErrors > maxErrors) {
         finished.current = true;
         onComplete(false, {
@@ -61,6 +62,7 @@ export function Safecracker({ options, onComplete }: GameProps) {
     setCompleted(nextCompleted);
     setErrors(nextErrors);
     direction.current = 0;
+    if (nextCompleted < positions && nextErrors <= maxErrors) playCue(options, correct ? 'step' : 'error');
     setFeedback(correct ? text('safeAccepted', 'POSITION ACCEPTED') : text('safeMiss', 'POSITION MISSED — follow the direction and proximity indicator.'));
     if (nextCompleted === positions || nextErrors > maxErrors) {
       finished.current = true;
@@ -110,7 +112,7 @@ export function Safecracker({ options, onComplete }: GameProps) {
   }, []);
 
   const proximity = Math.max(0, 100 - angleDistance(angle, targets[completed] ?? angle) / 1.8);
-  return <GamePanel eyebrow={text('safeEyebrow', 'VAULT // FA-62')} title={text('safeTitle', 'Find the combination')}
+  return <GamePanel compact={options.compact === true} eyebrow={text('safeEyebrow', 'VAULT // FA-62')} title={text('safeTitle', 'Find the combination')}
     status={localeText(options, 'safeStatus', '{completed}/{positions} POSITIONS · {errors}/{maxErrors} ERRORS', { completed, positions, errors, maxErrors })}
     instructions={text('safeInstructions', 'Turn with A/D or drag the dial. Follow the direction. Confirm near the binding point with Enter.')}
     cancelLabel={text('cancel', 'CANCEL')}>

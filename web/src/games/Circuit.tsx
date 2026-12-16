@@ -28,6 +28,7 @@ export function Circuit({ options, onComplete }: GameProps) {
   };
   return (
     <GamePanel
+      compact={options.compact === true}
       eyebrow={localeText(options, "circuitEyebrow", "POWER ROUTER // FA-24")}
       title={localeText(options, "circuitTitle", "Close the circuit")}
       status={localeText(options, "circuitStatus", "{moves} TURNS", { moves })}

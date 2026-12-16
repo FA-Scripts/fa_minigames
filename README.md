@@ -14,7 +14,7 @@ Easily integrate customizable minigames into your server with simple client-side
 - **3 difficulty presets** (Easy, Medium, Hard) with per-option overrides
 - **Theme customization**, including global and per-call colors
 - **Multi-language support**, including English and Polish
-- **Compact mode** for supported minigames
+- **Compact mode** for every minigame
 - **Simple Lua exports** with structured results
 - **Built-in debug command** for testing minigames in-game
 
@@ -33,6 +33,8 @@ No framework, inventory, or database dependencies are required. `ox_lib` is only
 - [Theme configuration](#theme-configuration)
 - [Locales](#locales)
 - [Compact presentation](#compact-presentation)
+- [Sounds](#sounds)
+- [Interruptions and queueing](#interruptions-and-queueing)
 - [Result contracts](#result-contracts)
 - [Security boundary](#security-boundary)
 - [Troubleshooting](#troubleshooting)
@@ -51,7 +53,7 @@ No framework, inventory, or database dependencies are required. `ox_lib` is only
 | `Sequence` | Repeat the displayed button sequence. |
 | `Lockpick` | Find the lock's binding angle and apply tension. |
 | `Pattern` | Memorize and recreate a highlighted grid pattern. |
-| `Wires` | Drag leads between matching labeled channels. |
+| `Wires` | Drag (or click) leads between matching labeled channels. |
 | `Circuit` | Rotate tiles into one connected route. |
 | `Fingerprint` | Align horizontal fingerprint slices. |
 | `Terminal` | Find requested terminal tokens across multiple traces. |
@@ -118,7 +120,7 @@ end)
 
 A client event can be forged, so the server must always verify the conditions independently. See [Security boundary](#security-boundary).
 
-Only one session can run at a time. A concurrent call returns `reason = 'busy'`. Cancel the current session with `exports.fa_minigames:Cancel()`. The player can also cancel with Escape, including while a keypad validator is waiting.
+Only one session can run at a time. A concurrent call returns `reason = 'busy'`, unless it passes `queue = true` (see [Interruptions and queueing](#interruptions-and-queueing)). Check for a running session with `exports.fa_minigames:IsActive()`. Cancel the current session (and every queued call) with `exports.fa_minigames:Cancel()`. The player can also cancel with Escape, including while a keypad validator is waiting. If the resource that started a session stops, the session is cancelled automatically.
 
 ## Difficulty presets
 
@@ -158,7 +160,7 @@ In the table below, "difficulty N" refers to the numeric `difficulty` option.
 
 ## Complete options reference
 
-All time values are in milliseconds. Numeric values are clamped to the ranges below, and non-numeric values fall back to the selected preset. The outer `timeout` has a minimum of 5000 ms. `NetworkHack`, `Safecracker`, and `FrequencyTuning` also cap it at 600000 ms.
+All time values are in milliseconds. Numeric values are clamped to the ranges below, and non-numeric values fall back to the selected preset. The outer `timeout` of every game is clamped to 5000–600000 ms.
 
 Common options accepted by every options table:
 
@@ -168,6 +170,11 @@ Common options accepted by every options table:
 | `timeout` | number | preset-specific | Maximum lifetime of the complete session. |
 | `locale` | string | `Config.Locale` | Selects a table from `Locales`. |
 | `theme` | table | `Config.Theme` | Per-call `main` and `accent` overrides. |
+| `compact` | boolean | `false` | Smaller presentation, see [Compact presentation](#compact-presentation). |
+| `sounds` | table | `Config.Sounds` | Per-call `enabled` and `volume` (0.0–1.0) overrides. |
+| `queue` | boolean | `false` | Wait for the active session instead of returning `busy`. |
+| `canContinue` | function | — | Called every 250 ms; returning `false` ends the session with `interrupted`. |
+| `coords` + `maxDistance` | vector3 + number | — | Ends the session with `interrupted` once the player is farther than `maxDistance` from `coords`. |
 
 Game-specific options and safe ranges:
 
@@ -175,10 +182,10 @@ Game-specific options and safe ranges:
 | --- | --- |
 | `Drill` | `difficulty` 1–5, `timeout` |
 | `Keypad` | `title` up to 32 characters, `timeout`, client-only `validate(code)` |
-| `Skillbar` | `difficulty` 1–5, `rounds` 1–8, `timeout`, `compact` |
-| `Sequence` | `length` 3–9, `previewInterval` 220–900, `timeout`, `compact` |
-| `Lockpick` | `difficulty` 1–5, `timeout`, `compact` |
-| `Pattern` | `length` 3–9, `previewDuration` 800–5000, `timeout`, `compact` |
+| `Skillbar` | `difficulty` 1–5, `rounds` 1–8, `timeout` |
+| `Sequence` | `length` 3–9, `previewInterval` 220–900, `timeout` |
+| `Lockpick` | `difficulty` 1–5, `timeout` |
+| `Pattern` | `length` 3–9, `previewDuration` 800–5000, `timeout` |
 | `Wires` | `channels` 3–5, `timeout` |
 | `Circuit` | `size` 3–5, `timeout` |
 | `Fingerprint` | `slices` 3–7, `timeout` |
@@ -236,6 +243,12 @@ Applies to `NetworkHack` and `Safecracker`. `maxErrors` is the number of mistake
 - **Rules:** keep both sliders within tolerance continuously for `holdDuration`.
 - **Reset:** leaving tolerance (or suspending the browser) restarts the hold.
 
+### Sequence, Pattern and Wires
+
+- **Sequence:** mouse, or keys 1–6 (top row or numpad).
+- **Pattern:** mouse, or Tab into the grid, arrow keys to move and Enter/Space to select.
+- **Wires:** drag a lead onto a bus, or click (Enter/Space) a lead and then its bus.
+
 ### Terminal
 
 - **Defaults:** 10 s table refresh, 60 s internal time limit, 61 s outer timeout.
@@ -286,7 +299,7 @@ Placeholders such as `{round}`, `{rounds}`, `{pin}`, and `{durability}` must rem
 
 ## Compact presentation
 
-`Skillbar`, `Sequence`, `Lockpick`, and `Pattern` accept `compact = true`. Compact mode hides the surrounding frame and secondary information; the game controls keep their normal size.
+Every game accepts `compact = true`. Compact mode hides the surrounding frame and secondary information (eyebrow, instructions, hints); the game controls keep their normal size. `Skillbar`, `Sequence`, `Lockpick`, and `Pattern` additionally use a narrower panel.
 
 ```lua
 local result = exports.fa_minigames:Lockpick({
@@ -296,6 +309,49 @@ local result = exports.fa_minigames:Lockpick({
 })
 ```
 
+## Sounds
+
+Games play short synthesized cues (success, failure, errors and completed steps). Configure them globally in `config.lua` or per call:
+
+```lua
+Config.Sounds = {
+    enabled = true,
+    volume = 0.6
+}
+
+local result = exports.fa_minigames:Wires({ sounds = { enabled = false } })
+```
+
+## Interruptions and queueing
+
+`Config.Interrupt` ends an active session automatically. Death returns `reason = 'cancelled'`; every other interruption returns `reason = 'interrupted'`.
+
+```lua
+Config.Interrupt = {
+    death = true,
+    ragdoll = false
+}
+```
+
+Per call, end a session when the player walks away or when your own condition fails (for example being cuffed in your framework):
+
+```lua
+local result = exports.fa_minigames:Lockpick({
+    difficulty = 'hard',
+    coords = GetEntityCoords(PlayerPedId()),
+    maxDistance = 3.0,
+    canContinue = function()
+        return not LocalPlayer.state.isCuffed
+    end
+})
+```
+
+Pass `queue = true` to chain sessions instead of receiving `busy`. Queued calls start in order once the active session ends; `Cancel()` or stopping the calling resource drops them with `reason = 'cancelled'`.
+
+```lua
+local first = exports.fa_minigames:Circuit({ difficulty = 'easy', queue = true })
+```
+
 ## Result contracts
 
 `Skillbar`, `Sequence`, `Lockpick`, `Pattern`, `Wires`, `Circuit`, `Fingerprint`, `Terminal`, `NetworkHack`, `Safecracker`, and `FrequencyTuning` return:
@@ -303,7 +359,7 @@ local result = exports.fa_minigames:Lockpick({
 ```lua
 {
     success = boolean,
-    reason = 'completed' | 'failed' | 'cancelled' | 'timeout' | 'busy',
+    reason = 'completed' | 'failed' | 'cancelled' | 'timeout' | 'interrupted' | 'busy',
     data = table | nil
 }
 ```
@@ -376,7 +432,7 @@ Keep correct keypad codes, reward values, webhooks, and secrets server-side.
 
 - **Export missing:** start `fa_minigames` before its consumer and use exact export casing.
 - **NUI missing:** confirm `web/dist/index.html` and the built assets are present, then inspect the first client-console error.
-- **`busy` result:** wait for the active session or call `Cancel()` before starting a replacement.
+- **`busy` result:** wait for the active session, pass `queue = true`, or call `Cancel()` before starting a replacement.
 - **Immediate close:** verify that `timeout` is in milliseconds; Terminal's outer timeout should exceed `timeLimit`.
 - **Insecure reward:** move the owning decision to the server; a client success must not grant money, items, access, or progression.
 
@@ -400,7 +456,7 @@ Examples:
 
 The command is only registered while debug mode is enabled. Its start and result messages appear in the F8 console and, when the standard `chat` resource is running, in chat. Keep `Config.Debug = false` on production servers.
 
-Valid game names are `drill`, `keypad`, `skillbar`, `sequence`, `lockpick`, `pattern`, `wires`, `circuit`, `fingerprint`, `terminal`, `networkhack`, `safecracker`, and `frequencytuning`. Compact mode is intended for `skillbar`, `sequence`, `lockpick`, and `pattern`.
+Valid game names are `drill`, `keypad`, `skillbar`, `sequence`, `lockpick`, `pattern`, `wires`, `circuit`, `fingerprint`, `terminal`, `networkhack`, `safecracker`, and `frequencytuning`. Compact mode works with every game.
 
 ## Development
 
@@ -426,7 +482,7 @@ Use query parameters to open browser mocks:
 ?game=keypad&main=101820&accent=00B8D9
 ```
 
-The preview toolbar selects the game, preset, and language; restarts create a fresh session, and results remain visible after completion. Browser presets and translations are generated from Lua by `scripts/sync-preview.mjs` before dev, tests, typecheck, and build. Restart dev after editing Lua locale or preset files.
+The preview toolbar selects the game, preset, and language; restarts create a fresh session, and results remain visible after completion. Browser presets, the default theme and translations are generated by `scripts/sync-preview.mjs`, which executes `shared/presets.lua`, `config.lua`, and every `locales/*.lua` file with fengari before dev, tests, typecheck, and build. Every locale must contain all English keys. Restart dev after editing these Lua files.
 
 The browser keypad accepts `1234` as its preview success code.
 

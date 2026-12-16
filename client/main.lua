@@ -2,87 +2,27 @@ local activeGame
 local activePromise
 local activeTimeout
 local activeValidator
+local activeOwner
+local activeSession
 local validatingRequest
 local requestSequence = 0
 local pendingKeypadResult
+local queue = {}
 
-local DEFAULT_PRESET = 'medium'
-local DEFAULT_THEME = {
-    main = '#0B0B0F',
-    accent = '#8D4FE8'
-}
-local PRESETS = {
-    drill = {
-        easy = { difficulty = 1, timeout = 60000 },
-        medium = { difficulty = 2, timeout = 45000 },
-        hard = { difficulty = 4, timeout = 35000 }
-    },
-    keypad = {
-        easy = { timeout = 45000 },
-        medium = { timeout = 30000 },
-        hard = { timeout = 20000 }
-    },
-    skillbar = {
-        easy = { difficulty = 1, rounds = 2, timeout = 45000 },
-        medium = { difficulty = 3, rounds = 3, timeout = 35000 },
-        hard = { difficulty = 5, rounds = 4, timeout = 30000 }
-    },
-    sequence = {
-        easy = { length = 3, previewInterval = 550, timeout = 45000 },
-        medium = { length = 5, previewInterval = 420, timeout = 35000 },
-        hard = { length = 7, previewInterval = 320, timeout = 30000 }
-    },
-    lockpick = {
-        easy = { difficulty = 1, timeout = 45000 },
-        medium = { difficulty = 3, timeout = 35000 },
-        hard = { difficulty = 5, timeout = 30000 }
-    },
-    pattern = {
-        easy = { length = 4, previewDuration = 2500, timeout = 45000 },
-        medium = { length = 6, previewDuration = 1800, timeout = 35000 },
-        hard = { length = 8, previewDuration = 1300, timeout = 30000 }
-    },
-    wires = {
-        easy = { channels = 3, timeout = 45000 },
-        medium = { channels = 4, timeout = 35000 },
-        hard = { channels = 5, timeout = 30000 }
-    },
-    circuit = {
-        easy = { size = 3, timeout = 60000 },
-        medium = { size = 4, timeout = 50000 },
-        hard = { size = 5, timeout = 40000 }
-    },
-    fingerprint = {
-        easy = { slices = 3, timeout = 45000 },
-        medium = { slices = 5, timeout = 35000 },
-        hard = { slices = 7, timeout = 30000 }
-    },
-    networkhack = {
-        easy = { size = 4, previewDuration = 3000, maxErrors = 2, timeout = 45000 },
-        medium = { size = 5, previewDuration = 2200, maxErrors = 1, timeout = 40000 },
-        hard = { size = 6, previewDuration = 1500, maxErrors = 0, timeout = 35000 }
-    },
-    safecracker = {
-        easy = { positions = 3, tolerance = 10, maxErrors = 3, timeout = 60000 },
-        medium = { positions = 4, tolerance = 7, maxErrors = 2, timeout = 55000 },
-        hard = { positions = 5, tolerance = 4, maxErrors = 1, timeout = 50000 }
-    },
-    frequencytuning = {
-        easy = { rounds = 1, tolerance = 8, holdDuration = 1000, timeout = 40000 },
-        medium = { rounds = 2, tolerance = 5, holdDuration = 1500, timeout = 45000 },
-        hard = { rounds = 3, tolerance = 3, holdDuration = 2000, timeout = 50000 }
-    },
-    terminal = {
-        easy = { entries = 12, rounds = 2, refreshInterval = 10000, timeLimit = 60000, timeout = 61000 },
-        medium = { entries = 20, rounds = 3, refreshInterval = 10000, timeLimit = 60000, timeout = 61000 },
-        hard = { entries = 28, rounds = 4, refreshInterval = 7000, timeLimit = 60000, timeout = 61000 }
-    }
-}
+local PRESETS = FAMinigames.Presets
+local OPTION_LIMITS = FAMinigames.OptionLimits
+local DEFAULT_PRESET = FAMinigames.DefaultPreset
+local FALLBACK_THEME = FAMinigames.FallbackTheme
+local FALLBACK_SOUNDS = FAMinigames.FallbackSounds
+local TIMEOUT_LIMITS = FAMinigames.TimeoutLimits
 
-local OPTION_LIMITS = {
-    networkhack = { size = { 4, 6, true }, previewDuration = { 500, 10000, true }, maxErrors = { 0, 10, true } },
-    safecracker = { positions = { 1, 8, true }, tolerance = { 2, 20 }, maxErrors = { 0, 10, true } },
-    frequencytuning = { rounds = { 1, 8, true }, tolerance = { 1, 15 }, holdDuration = { 250, 10000, true } }
+-- Options that only make sense on the Lua side and must never reach the NUI.
+local LUA_ONLY_OPTIONS = {
+    validate = true,
+    canContinue = true,
+    coords = true,
+    maxDistance = true,
+    queue = true
 }
 
 local function finiteNumber(value, fallback, minimum, maximum, integer)
@@ -102,15 +42,45 @@ local function normalizeHexColor(value, fallback)
     return value:upper()
 end
 
+-- Functions passed through exports from another resource arrive as callable
+-- function-reference tables rather than plain Lua functions.
+local function isCallable(value)
+    if type(value) == 'function' then return true end
+    local meta = type(value) == 'table' and getmetatable(value) or nil
+    return type(meta) == 'table' and meta.__call ~= nil
+end
+
+local function readCoords(value)
+    if value == nil then return nil end
+    local ok, x, y, z = pcall(function() return value.x, value.y, value.z end)
+    if ok and type(x) == 'number' and type(y) == 'number' and type(z) == 'number' then
+        return { x = x, y = y, z = z }
+    end
+    return nil
+end
+
+local function normalizeSounds(configured, requested)
+    local base = type(configured) == 'table' and configured or {}
+    local override = type(requested) == 'table' and requested or {}
+    local enabled = base.enabled
+    if type(enabled) ~= 'boolean' then enabled = FALLBACK_SOUNDS.enabled end
+    if type(override.enabled) == 'boolean' then enabled = override.enabled end
+    local volume = finiteNumber(base.volume, FALLBACK_SOUNDS.volume, 0, 1)
+    if override.volume ~= nil then volume = finiteNumber(override.volume, volume, 0, 1) end
+
+    return { enabled = enabled, volume = volume }
+end
+
 local function normalizeOptions(game, options)
     local input = type(options) == 'table' and options or {}
     local requestedPreset = type(options) == 'string' and options or input.difficulty
     local presetName = type(requestedPreset) == 'string' and requestedPreset:lower() or DEFAULT_PRESET
-    local gamePresets = PRESETS[game]
-    local preset = gamePresets and gamePresets[presetName] or gamePresets[DEFAULT_PRESET]
+    local gamePresets = PRESETS[game] or {}
+    local resolvedPreset = gamePresets[presetName] and presetName or DEFAULT_PRESET
+    local preset = gamePresets[resolvedPreset] or {}
     local normalized = {}
 
-    for key, value in pairs(preset or {}) do
+    for key, value in pairs(preset) do
         normalized[key] = value
     end
 
@@ -128,23 +98,27 @@ local function normalizeOptions(game, options)
         normalized.timeout = finiteNumber(tonumber(normalized.timeLimit), 60000, 5000, 300000, true) + 1000
     end
 
-    local maximumTimeout = OPTION_LIMITS[game] and 600000 or math.huge
-    normalized.timeout = finiteNumber(tonumber(normalized.timeout), preset.timeout, 5000, maximumTimeout, true)
+    normalized.timeout = finiteNumber(tonumber(normalized.timeout), preset.timeout or 45000,
+        TIMEOUT_LIMITS[1], TIMEOUT_LIMITS[2], true)
 
-    local configuredTheme = type(Config) == 'table' and type(Config.Theme) == 'table' and Config.Theme or {}
+    local config = type(Config) == 'table' and Config or {}
+    local configuredTheme = type(config.Theme) == 'table' and config.Theme or {}
     local requestedTheme = type(input.theme) == 'table' and input.theme or {}
-    local mainColor = normalizeHexColor(configuredTheme.main, DEFAULT_THEME.main)
-    local accentColor = normalizeHexColor(configuredTheme.accent, DEFAULT_THEME.accent)
+    local mainColor = normalizeHexColor(configuredTheme.main, FALLBACK_THEME.main)
+    local accentColor = normalizeHexColor(configuredTheme.accent, FALLBACK_THEME.accent)
 
     normalized.theme = {
         main = normalizeHexColor(requestedTheme.main, mainColor),
         accent = normalizeHexColor(requestedTheme.accent, accentColor)
     }
-    local localeName = type(input.locale) == 'string' and input.locale or Config.Locale
-    local locale = type(Locales) == 'table' and type(Locales[localeName]) == 'table' and Locales[localeName] or Locales.en
+    normalized.sounds = normalizeSounds(config.Sounds, input.sounds)
+
+    local localeName = type(input.locale) == 'string' and input.locale or config.Locale
+    local locales = type(Locales) == 'table' and Locales or {}
+    local locale = type(locales[localeName]) == 'table' and locales[localeName] or locales.en
     normalized.locale = locale or {}
     normalized.localeName = localeName
-    normalized.preset = gamePresets and gamePresets[presetName] and presetName or DEFAULT_PRESET
+    normalized.preset = resolvedPreset
     return normalized
 end
 
@@ -157,6 +131,8 @@ local function finishGame(result)
     activeGame = nil
     activeTimeout = nil
     activeValidator = nil
+    activeOwner = nil
+    activeSession = nil
     validatingRequest = nil
     pendingKeypadResult = nil
 
@@ -169,6 +145,13 @@ end
 local function cancelActiveGame(reason)
     if not activePromise then return end
 
+    -- A keypad code already accepted by the validator must not be turned into a
+    -- cancellation just because the feedback animation was interrupted.
+    if pendingKeypadResult then
+        finishGame(pendingKeypadResult)
+        return
+    end
+
     finishGame({
         success = false,
         submitted = false,
@@ -176,23 +159,85 @@ local function cancelActiveGame(reason)
     })
 end
 
+local function cancelQueued(owner)
+    for index = #queue, 1, -1 do
+        if owner == nil or queue[index].owner == owner then
+            queue[index].cancelled = true
+            table.remove(queue, index)
+        end
+    end
+end
+
+local function waitForTurn(owner)
+    local ticket = { owner = owner }
+    queue[#queue + 1] = ticket
+
+    while not ticket.cancelled and (activePromise or queue[1] ~= ticket) do
+        Wait(100)
+    end
+
+    if ticket.cancelled then return false end
+    table.remove(queue, 1)
+    return true
+end
+
+local function interruptionReason(session)
+    local interrupt = type(Config) == 'table' and type(Config.Interrupt) == 'table' and Config.Interrupt or {}
+    local ped = PlayerPedId()
+
+    if interrupt.death ~= false and IsEntityDead(ped) then
+        return 'cancelled'
+    end
+
+    if interrupt.ragdoll == true and IsPedRagdoll(ped) then
+        return 'interrupted'
+    end
+
+    if session.coords and session.maxDistance then
+        local position = GetEntityCoords(ped)
+        local dx = position.x - session.coords.x
+        local dy = position.y - session.coords.y
+        local dz = position.z - session.coords.z
+        if dx * dx + dy * dy + dz * dz > session.maxDistance * session.maxDistance then
+            return 'interrupted'
+        end
+    end
+
+    if session.canContinue then
+        local ok, allowed = pcall(session.canContinue)
+        if not ok then
+            print(('[fa_minigames] canContinue failed and will be ignored: %s'):format(tostring(allowed)))
+            session.canContinue = nil
+        elseif allowed == false then
+            return 'interrupted'
+        end
+    end
+
+    return nil
+end
+
 local function runGame(game, options)
-    if activePromise then
+    -- Must be read before any yield: the invoking context is lost afterwards.
+    local owner = GetInvokingResource and GetInvokingResource() or nil
+    local wantsQueue = type(options) == 'table' and options.queue == true
+    local busy = activePromise ~= nil or #queue > 0
+
+    if busy and (not wantsQueue or not waitForTurn(owner)) then
         return {
             success = false,
             submitted = false,
-            reason = 'busy'
+            reason = wantsQueue and 'cancelled' or 'busy'
         }
     end
 
     options = normalizeOptions(game, options)
-    local timeout = math.max(tonumber(options.timeout) or 45000, 5000)
+    local timeout = options.timeout
     requestSequence = requestSequence + 1
     local requestId = ('%s:%s:%s'):format(game, GetGameTimer(), requestSequence)
     local nuiOptions = {}
 
     for key, value in pairs(options) do
-        if key ~= 'validate' and type(value) ~= 'function' then
+        if not LUA_ONLY_OPTIONS[key] and type(value) ~= 'function' then
             nuiOptions[key] = value
         end
     end
@@ -200,7 +245,13 @@ local function runGame(game, options)
     activeGame = game
     activePromise = promise.new()
     activeTimeout = requestId
-    activeValidator = game == 'keypad' and type(options.validate) == 'function' and options.validate or nil
+    activeOwner = owner
+    activeValidator = game == 'keypad' and isCallable(options.validate) and options.validate or nil
+    activeSession = {
+        canContinue = isCallable(options.canContinue) and options.canContinue or nil,
+        coords = readCoords(options.coords),
+        maxDistance = type(options.maxDistance) == 'number' and options.maxDistance > 0 and options.maxDistance or nil
+    }
     pendingKeypadResult = nil
 
     SetNuiFocus(true, true)
@@ -216,10 +267,12 @@ local function runGame(game, options)
         cancelActiveGame('timeout')
     end)
 
+    local session = activeSession
     CreateThread(function()
         while activeTimeout == requestId do
-            if IsEntityDead(PlayerPedId()) then
-                cancelActiveGame('cancelled')
+            local reason = interruptionReason(session)
+            if reason then
+                cancelActiveGame(reason)
                 return
             end
             Wait(250)
@@ -280,7 +333,11 @@ local function terminal(options) return playStandardGame('terminal', options) en
 local function networkhack(options) return playStandardGame('networkhack', options) end
 local function safecracker(options) return playStandardGame('safecracker', options) end
 local function frequencytuning(options) return playStandardGame('frequencytuning', options) end
-local function cancel() cancelActiveGame('cancelled') end
+local function cancel()
+    cancelQueued()
+    cancelActiveGame('cancelled')
+end
+local function isActive() return activePromise ~= nil end
 
 local DEBUG_GAMES = {
     drill = drill,
@@ -377,6 +434,7 @@ exports('NetworkHack', networkhack)
 exports('Safecracker', safecracker)
 exports('FrequencyTuning', frequencytuning)
 exports('Cancel', cancel)
+exports('IsActive', isActive)
 
 RegisterNUICallback('complete', function(data, cb)
     if type(data) ~= 'table' or not activePromise or data.game ~= activeGame or data.requestId ~= activeTimeout then
@@ -473,7 +531,17 @@ RegisterNUICallback('cancel', function(data, cb)
 end)
 
 AddEventHandler('onResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
-    cancelActiveGame('cancelled')
-    SetNuiFocus(false, false)
+    if resource == GetCurrentResourceName() then
+        cancelQueued()
+        cancelActiveGame('cancelled')
+        SetNuiFocus(false, false)
+        return
+    end
+
+    -- The resource that started (or queued) a minigame is gone: nobody is left
+    -- to receive the result, so do not leave the player stuck in the NUI.
+    cancelQueued(resource)
+    if activePromise and activeOwner == resource then
+        cancelActiveGame('cancelled')
+    end
 end)

@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { clampOption, GamePanel, localeText, shuffle, type GameProps } from "./shared";
+import { clampOption, GamePanel, localeText, playCue, shuffle, type GameProps } from "./shared";
 
 const availableChannels = ["A", "B", "C", "D", "E"];
 type Point = { x: number; y: number };
@@ -47,13 +47,25 @@ export function Wires({ options, onComplete }: GameProps) {
     setDrag(null);
     if (next.length === channels.length)
       onComplete(true, { connections: next.length });
+    else playCue(options, "step");
   };
+
+  // Click (or Enter/Space on a focused socket) selects a lead, a second click
+  // on a bus connects it, so the harness also works without dragging.
+  const pick = (channel: string) =>
+    setDrag(
+      drag?.channel === channel
+        ? null
+        : { channel, point: socketPoint("left", channel) },
+    );
 
   const path = (start: Point, end: Point) =>
     `M ${start.x} ${start.y} C ${start.x + 80} ${start.y}, ${end.x - 80} ${end.y}, ${end.x} ${end.y}`;
 
   return (
     <GamePanel
+      variant="wires"
+      compact={options.compact === true}
       eyebrow={localeText(options, "wiresEyebrow", "BYPASS HARNESS // FA-11")}
       title={localeText(options, "wiresTitle", "Patch the live harness")}
       status={localeText(options, "wiresStatus", "{joined}/{channels} LINKED", { joined: joined.length, channels: channels.length })}
@@ -93,17 +105,20 @@ export function Wires({ options, onComplete }: GameProps) {
                 sockets.current[`left-${channel}`] = node;
               }}
               disabled={joined.includes(channel)}
+              className={drag?.channel === channel ? "is-selected" : undefined}
+              aria-pressed={drag?.channel === channel}
               onPointerDown={() =>
                 setDrag({ channel, point: socketPoint("left", channel) })
               }
+              onClick={() => pick(channel)}
             >
-              <span>FEED {channel}</span>
+              <span>{localeText(options, "wiresFeed", "FEED {channel}", { channel })}</span>
               <i className={`socket socket--${channel.toLowerCase()}`} />
             </button>
           ))}
         </div>
         <div className="wire-board__channel">
-          <span>LIVE PATCH BAY</span>
+          <span>{localeText(options, "wiresBay", "LIVE PATCH BAY")}</span>
           <i />
           <i />
           <i />
@@ -117,9 +132,10 @@ export function Wires({ options, onComplete }: GameProps) {
               }}
               disabled={joined.includes(channel)}
               onPointerUp={() => connect(channel)}
+              onClick={() => connect(channel)}
             >
               <i className={`socket socket--${channel.toLowerCase()}`} />
-              <span>BUS {channel}</span>
+              <span>{localeText(options, "wiresBus", "BUS {channel}", { channel })}</span>
             </button>
           ))}
         </div>
