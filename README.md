@@ -1,3 +1,14 @@
+<div align="center">
+  <a href="https://fascripts.com">
+    <img src="https://r2.fivemanage.com/71mxguZLigl1GMyEmCUT4/fa-logo.png" alt="FA Scripts" width="180">
+  </a>
+  <p><strong>Built for the way you play.</strong></p>
+  <p>
+    <a href="https://fascripts.com">Explore our store →</a>
+  </p>
+
+</div>
+
 # FA Minigames
 
 ![License](https://img.shields.io/github/license/FA-Scripts/fa_minigames)
