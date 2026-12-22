@@ -47,6 +47,7 @@ button {
   inset: 0;
   display: grid;
   place-items: center;
+  align-content: center;
   background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, .12), rgba(0, 0, 0, .72));
 }
 

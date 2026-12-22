@@ -384,6 +384,12 @@
     "volume": 0.6
   },
   "style": "classic",
+  "scale": 1,
+  "fallbackScale": 1,
+  "scaleLimits": [
+    0.5,
+    2
+  ],
   "styles": [
     "classic",
     "minimal"
@@ -545,6 +551,10 @@
       "safeStatus": "{completed}/{positions} POSITIONS - {errors}/{maxErrors} ERRORS",
       "safeTitle": "Find the combination",
       "safeWrongDirection": "WRONG DIRECTION - turn the dial as indicated.",
+      "scaleHelp": "Set the size of minigames on your screen",
+      "scaleReset": "Minigame size restored to the default.",
+      "scaleSaved": "Minigame size set to {scale}. It applies from the next minigame.",
+      "scaleUsage": "Current minigame size: {scale}. Use /minigamescale {min}-{max} or /minigamescale reset.",
       "sequenceEyebrow": "MEMORY RELAY // FA-06",
       "sequenceInput": "INPUT {entered}/{length}",
       "sequenceInstructions": "Observe the relay pulse, then reproduce it with the mouse or keys 1-6.",
@@ -726,6 +736,10 @@
       "safeStatus": "POZYCJE: {completed}/{positions} - BŁĘDY: {errors}/{maxErrors}",
       "safeTitle": "Odkryj kombinację",
       "safeWrongDirection": "ZŁY KIERUNEK - obracaj pokrętło zgodnie ze wskazaniem.",
+      "scaleHelp": "Ustaw rozmiar minigierek na swoim ekranie",
+      "scaleReset": "Przywrócono domyślny rozmiar minigierek.",
+      "scaleSaved": "Rozmiar minigierek ustawiony na {scale}. Zadziała od następnej minigierki.",
+      "scaleUsage": "Obecny rozmiar minigierek: {scale}. Użyj /minigamescale {min}-{max} albo /minigamescale reset.",
       "sequenceEyebrow": "PRZEKAŹNIK PAMIĘCI // FA-06",
       "sequenceInput": "WPROWADZONO {entered}/{length}",
       "sequenceInstructions": "Obserwuj sygnały i odtwórz sekwencję myszą lub klawiszami 1-6.",

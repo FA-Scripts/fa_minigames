@@ -179,5 +179,9 @@ Locales.pl = {
     cutTerminal = 'ZACISK {terminal}',
     cutClip = 'Klips {clip}',
     cutDone = 'WIĄZKA BEZPIECZNA',
-    cutNext = 'Przetnij przewód z zacisku {terminal}.'
+    cutNext = 'Przetnij przewód z zacisku {terminal}.',
+    scaleHelp = 'Ustaw rozmiar minigierek na swoim ekranie',
+    scaleSaved = 'Rozmiar minigierek ustawiony na {scale}. Zadziała od następnej minigierki.',
+    scaleReset = 'Przywrócono domyślny rozmiar minigierek.',
+    scaleUsage = 'Obecny rozmiar minigierek: {scale}. Użyj /minigamescale {min}-{max} albo /minigamescale reset.'
 }

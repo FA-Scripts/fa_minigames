@@ -25,6 +25,7 @@ import {
 } from "./games";
 import previewData from "./preview-data.json";
 import { SessionGate } from "./session";
+import { ScaledStage } from "./scale";
 import { localeText, playCue } from "./games/shared";
 
 type Game =
@@ -158,6 +159,8 @@ const readPreviewLocale = (value: string | null): PreviewLocale =>
 // Visual style from shared/presets.lua ('classic' or 'minimal').
 const readStyle = (value: unknown, fallback = previewData.style) =>
   previewData.styles.find((name) => name === value) ?? fallback;
+const browserMockScale = Math.min(previewData.scaleLimits[1], Math.max(previewData.scaleLimits[0],
+  Number(browserParams.get("scale")) || previewData.scale));
 const drillStartPosition = -12;
 
 async function nuiCallback(
@@ -715,7 +718,7 @@ function App() {
   const [game, setGame] = useState<Game | null>(isBrowser ? browserMockGame : null);
   const initialOptions = () => ({ ...previewData.presets[browserMockGame][preset],
     compact: browserMockCompact, theme: browserMockTheme, locale: previewData.locales[language],
-    style: previewStyle, sounds: previewData.sounds });
+    style: previewStyle, scale: browserMockScale, sounds: previewData.sounds });
   const [options, setOptions] = useState<Record<string, unknown>>(initialOptions);
   const [requestId, setRequestId] = useState('browser-preview');
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
@@ -781,7 +784,7 @@ function App() {
     setLanguage(nextLanguage);
     setPreviewStyle(nextStyle);
     setOptions({ ...previewData.presets[nextGame][nextPreset], compact: browserMockCompact,
-      theme: browserMockTheme, locale: previewData.locales[nextLanguage], style: nextStyle, sounds: previewData.sounds });
+      theme: browserMockTheme, locale: previewData.locales[nextLanguage], style: nextStyle, scale: browserMockScale, sounds: previewData.sounds });
     setResult(null);
     setRequestId(id);
     setGame(nextGame);
@@ -854,7 +857,7 @@ function App() {
       <button onClick={() => startPreview()}>{text('previewRestart', 'Restart')}</button>
       <output aria-live="polite">{result ? `${text('previewResult', 'Result')}: ${JSON.stringify(result)}` : text('previewRunning', 'Game in progress')}</output>
     </nav>}
-    <div key={requestId} className="game-session">
+    <ScaledStage key={requestId} multiplier={options.scale}>
       {game === 'drill' && <Drill options={options} onComplete={completeStandardGame} />}
       {game === 'keypad' && <Keypad options={options} onClose={close} requestId={requestId} />}
       {game === 'skillbar' && <Skillbar options={options} onComplete={completeStandardGame} />}
@@ -875,7 +878,7 @@ function App() {
       {game === 'cardpairs' && <CardPairs options={options} onComplete={completeStandardGame} />}
       {game === 'drift' && <Drift options={options} onComplete={completeStandardGame} />}
       {game === 'wirecutting' && <WireCutting options={options} onComplete={completeStandardGame} />}
-    </div>
+    </ScaledStage>
   </main>;
 }
 

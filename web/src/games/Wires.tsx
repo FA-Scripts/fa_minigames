@@ -18,23 +18,31 @@ export function Wires({ options, onComplete }: GameProps) {
   );
   const [joined, setJoined] = useState<string[]>([]);
 
+  // Client rects include the UI scale; the SVG draws in unscaled pixels.
+  const boardScale = () => {
+    const node = board.current;
+    return node?.offsetWidth ? node.getBoundingClientRect().width / node.offsetWidth : 1;
+  };
+
   const socketPoint = (side: "left" | "right", channel: string): Point => {
     const panel = board.current?.getBoundingClientRect();
     const socket =
       sockets.current[`${side}-${channel}`]?.getBoundingClientRect();
     if (!panel || !socket) return { x: 0, y: 0 };
+    const scale = boardScale();
     return {
-      x: (side === "left" ? socket.right : socket.left) - panel.left,
-      y: socket.top + socket.height / 2 - panel.top,
+      x: ((side === "left" ? socket.right : socket.left) - panel.left) / scale,
+      y: (socket.top + socket.height / 2 - panel.top) / scale,
     };
   };
 
   const move = (event: React.PointerEvent) => {
     if (!drag || !board.current) return;
     const rect = board.current.getBoundingClientRect();
+    const scale = boardScale();
     setDrag({
       ...drag,
-      point: { x: event.clientX - rect.left, y: event.clientY - rect.top },
+      point: { x: (event.clientX - rect.left) / scale, y: (event.clientY - rect.top) / scale },
     });
   };
 

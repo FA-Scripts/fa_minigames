@@ -7,6 +7,11 @@ Config.Debug = false
 -- Can be overridden per call with `style = 'minimal'`.
 Config.Style = 'classic'
 
+-- Minigames grow automatically with the player's resolution (1080p = 100%).
+-- This multiplies that size: 1.25 = 25% larger. Range 0.5-2.0, limited to what
+-- fits on the screen. Can be overridden per call with `scale = 1.25`.
+Config.Scale = 1.0
+
 -- Hex colours only (#RRGGBB). These defaults apply to every minigame.
 Config.Theme = {
     main = '#0B0B0F',

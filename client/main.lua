@@ -15,6 +15,9 @@ local DEFAULT_PRESET = FAMinigames.DefaultPreset
 local FALLBACK_THEME = FAMinigames.FallbackTheme
 local FALLBACK_SOUNDS = FAMinigames.FallbackSounds
 local TIMEOUT_LIMITS = FAMinigames.TimeoutLimits
+local FALLBACK_SCALE = FAMinigames.FallbackScale
+local SCALE_LIMITS = FAMinigames.ScaleLimits
+local PLAYER_SCALE_KEY = 'fa_minigames:scale'
 local FALLBACK_STYLE = FAMinigames.FallbackStyle
 local STYLES = {}
 for _, name in ipairs(FAMinigames.Styles) do STYLES[name] = true end
@@ -80,6 +83,13 @@ local function normalizeSounds(configured, requested)
     return { enabled = enabled, volume = volume }
 end
 
+-- Personal UI size chosen with /minigamescale; 0.0 means it was never set.
+local function readPlayerScale()
+    local stored = GetResourceKvpFloat(PLAYER_SCALE_KEY)
+    if type(stored) ~= 'number' or stored < SCALE_LIMITS[1] or stored > SCALE_LIMITS[2] then return 1.0 end
+    return stored
+end
+
 local function normalizeOptions(game, options)
     local input = type(options) == 'table' and options or {}
     local requestedPreset = type(options) == 'string' and options or input.difficulty
@@ -127,6 +137,9 @@ local function normalizeOptions(game, options)
     }
     normalized.sounds = normalizeSounds(config.Sounds, input.sounds)
     normalized.style = normalizeStyle(config.Style, input.style)
+    local configuredScale = finiteNumber(config.Scale, FALLBACK_SCALE, SCALE_LIMITS[1], SCALE_LIMITS[2])
+    local requestedScale = finiteNumber(input.scale, configuredScale, SCALE_LIMITS[1], SCALE_LIMITS[2])
+    normalized.scale = finiteNumber(requestedScale * readPlayerScale(), FALLBACK_SCALE, SCALE_LIMITS[1], SCALE_LIMITS[2])
 
     local localeName = type(input.locale) == 'string' and input.locale or config.Locale
     local locales = type(Locales) == 'table' and Locales or {}
@@ -390,7 +403,7 @@ local DEBUG_PRESETS = {
     hard = true
 }
 
-local function debugMessage(message)
+local function showMessage(message)
     print(('[fa_minigames] %s'):format(message))
     TriggerEvent('chat:addMessage', {
         color = { 141, 79, 232 },
@@ -398,21 +411,58 @@ local function debugMessage(message)
     })
 end
 
+local function scaleText(key, value)
+    local locales = type(Locales) == 'table' and Locales or {}
+    local locale = type(locales[Config.Locale]) == 'table' and locales[Config.Locale] or {}
+    local text = locale[key] or (locales.en or {})[key] or key
+    local replacements = {
+        scale = ('%.2f'):format(value),
+        min = ('%.1f'):format(SCALE_LIMITS[1]),
+        max = ('%.1f'):format(SCALE_LIMITS[2])
+    }
+    return (text:gsub('{(%w+)}', replacements))
+end
+
+-- Lets each player resize the minigames for themselves; stored on their PC.
+RegisterCommand('minigamescale', function(_, args)
+    local input = args[1] and args[1]:lower() or nil
+    local message
+
+    if input == 'reset' then
+        DeleteResourceKvp(PLAYER_SCALE_KEY)
+        message = scaleText('scaleReset', 1.0)
+    else
+        local value = input and tonumber((input:gsub(',', '.')))
+        if value and value >= SCALE_LIMITS[1] and value <= SCALE_LIMITS[2] then
+            SetResourceKvpFloat(PLAYER_SCALE_KEY, value + 0.0)
+            message = scaleText('scaleSaved', value)
+        else
+            message = scaleText('scaleUsage', readPlayerScale())
+        end
+    end
+
+    showMessage(message)
+end, false)
+
+TriggerEvent('chat:addSuggestion', '/minigamescale', scaleText('scaleHelp', 1.0), {
+    { name = '0.5-2.0 | reset', help = scaleText('scaleHelp', 1.0) }
+})
+
 if Config.Debug == true then
     RegisterCommand('faminigame', function(_, args)
         local gameName = type(args[1]) == 'string' and args[1]:lower() or nil
         local game = gameName and DEBUG_GAMES[gameName] or nil
 
         if not game then
-            debugMessage('Usage: /faminigame <game> [easy|medium|hard] [compact]')
-            debugMessage('Games: drill, keypad, skillbar, sequence, lockpick, pattern, wires, circuit, fingerprint, terminal, networkhack, safecracker, frequencytuning, pintumbler, binary, keysequence, buttonmash, cardpairs, drift, wirecutting')
+            showMessage('Usage: /faminigame <game> [easy|medium|hard] [compact]')
+            showMessage('Games: drill, keypad, skillbar, sequence, lockpick, pattern, wires, circuit, fingerprint, terminal, networkhack, safecracker, frequencytuning, pintumbler, binary, keysequence, buttonmash, cardpairs, drift, wirecutting')
             return
         end
 
         local preset = type(args[2]) == 'string' and args[2]:lower() or DEFAULT_PRESET
 
         if not DEBUG_PRESETS[preset] then
-            debugMessage(('Unknown difficulty "%s". Use easy, medium or hard.'):format(preset))
+            showMessage(('Unknown difficulty "%s". Use easy, medium or hard.'):format(preset))
             return
         end
 
@@ -423,7 +473,7 @@ if Config.Debug == true then
         }
 
         CreateThread(function()
-            debugMessage(('Starting %s (%s%s).'):format(
+            showMessage(('Starting %s (%s%s).'):format(
                 gameName,
                 preset,
                 options.compact and ', compact' or ''
@@ -432,7 +482,7 @@ if Config.Debug == true then
             local result = game(options)
 
             if gameName == 'keypad' then
-                debugMessage(('Keypad finished: submitted=%s, code=%s, reason=%s'):format(
+                showMessage(('Keypad finished: submitted=%s, code=%s, reason=%s'):format(
                     tostring(result.submitted == true),
                     result.code or 'none',
                     result.reason or 'unknown'
@@ -440,7 +490,7 @@ if Config.Debug == true then
                 return
             end
 
-            debugMessage(('%s finished: success=%s, reason=%s'):format(
+            showMessage(('%s finished: success=%s, reason=%s'):format(
                 gameName,
                 tostring(result.success == true),
                 result.reason or 'unknown'

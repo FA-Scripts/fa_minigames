@@ -179,5 +179,9 @@ Locales.en = {
     cutTerminal = 'TERMINAL {terminal}',
     cutClip = 'Clip {clip}',
     cutDone = 'HARNESS SAFE',
-    cutNext = 'Cut the wire from terminal {terminal}.'
+    cutNext = 'Cut the wire from terminal {terminal}.',
+    scaleHelp = 'Set the size of minigames on your screen',
+    scaleSaved = 'Minigame size set to {scale}. It applies from the next minigame.',
+    scaleReset = 'Minigame size restored to the default.',
+    scaleUsage = 'Current minigame size: {scale}. Use /minigamescale {min}-{max} or /minigamescale reset.'
 }

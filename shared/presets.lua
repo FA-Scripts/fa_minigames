@@ -16,6 +16,10 @@ FAMinigames.FallbackTheme = {
 FAMinigames.Styles = { 'classic', 'minimal' }
 FAMinigames.FallbackStyle = 'classic'
 
+-- UI size multiplier applied on top of the automatic resolution scaling.
+FAMinigames.FallbackScale = 1.0
+FAMinigames.ScaleLimits = { 0.5, 2.0 }
+
 FAMinigames.FallbackSounds = {
     enabled = true,
     volume = 0.6

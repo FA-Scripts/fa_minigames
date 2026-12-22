@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+- Minigames now scale with the player's resolution, so on 1440p and 4K they take up the same share of the screen as on 1080p. The size is limited to what fits on the screen.
+- Added `Config.Scale` and per-call `scale` (0.5–2.0) to make the UI larger or smaller; the browser preview accepts `?scale=1.25`.
+- Added `/minigamescale <0.5–2.0 | reset>`, which lets each player set and save their own UI size.
+
 ## 1.3.0 - 2026-12-16
 
 - Added the `minimal` visual style: the flat FA look of FA Pausemenu with a plain surface, thin dividers, Montserrat and accent-only highlights, available in every game. Select it with `Config.Style = 'minimal'` or per call with `style = 'minimal'`; `classic` stays the default.
