@@ -4,7 +4,7 @@ game 'gta5'
 name 'fa_minigames'
 author 'FA Scripts | fa-scripts.tebex.io'
 description 'Free, framework-independent NUI minigames for FiveM.'
-version '1.3.0'
+version '1.3.1'
 lua54 'yes'
 
 ui_page 'web/dist/index.html'

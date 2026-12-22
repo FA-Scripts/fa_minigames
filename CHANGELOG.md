@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 1.3.1 - 2026-12-22
 
 - Minigames now scale with the player's resolution, so on 1440p and 4K they take up the same share of the screen as on 1080p. The size is limited to what fits on the screen.
 - Added `Config.Scale` and per-call `scale` (0.5–2.0) to make the UI larger or smaller; the browser preview accepts `?scale=1.25`.
