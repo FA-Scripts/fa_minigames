@@ -76,7 +76,7 @@ export function NetworkHack({ options, onComplete }: GameProps) {
         </div>
         <p className="instrument-note" role="status">{lastError === null
           ? text('networkHint', 'Safe nodes stay revealed. Follow the route in order.')
-          : text('networkAlarm', 'ALARM — that node is outside the route. Try another neighbor.')}</p>
+          : text('networkAlarm', 'ALARM - that node is outside the route. Try another neighbor.')}</p>
       </div>
     </GamePanel>
   );

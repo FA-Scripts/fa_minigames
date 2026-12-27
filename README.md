@@ -16,12 +16,17 @@
 
 **A free, standalone collection of 20 interactive minigames for FiveM.**
 
+### [▶ Play them in your browser](https://play.fascripts.com)
+
+Try every minigame, build a heist and copy the Lua code, no server needed.
+
 Easily integrate customizable minigames into your server with simple client-side exports. From lockpicking and drilling to network hacking and safecracking, FA Minigames provides ready-to-use gameplay interactions without requiring a specific framework.
 
 ## Features
 
 - **20 unique minigames** with different gameplay mechanics
 - **Framework-independent**, compatible with ESX, QBCore, Qbox, and standalone servers
+- **Heist chains** that join several minigames into one robbery with a shared clock and retries
 - **3 difficulty presets** (Easy, Medium, Hard) with per-option overrides
 - **Theme customization**, including global and per-call colors
 - **Multi-language support**, including English and Polish
@@ -39,6 +44,7 @@ No framework, inventory, or database dependencies are required. `ox_lib` is only
 - [Preview](#preview)
 - [Installation](#installation)
 - [Basic usage](#basic-usage)
+- [Heist chains](#heist-chains)
 - [Difficulty presets](#difficulty-presets)
 - [Complete options reference](#complete-options-reference)
 - [Visual style](#visual-style)
@@ -144,6 +150,60 @@ A client event can be forged, so the server must always verify the conditions in
 
 Only one session can run at a time. A concurrent call returns `reason = 'busy'`, unless it passes `queue = true` (see [Interruptions and queueing](#interruptions-and-queueing)). Check for a running session with `exports.fa_minigames:IsActive()`. Cancel the current session (and every queued call) with `exports.fa_minigames:Cancel()`. The player can also cancel with Escape, including while a keypad validator is waiting. If the resource that started a session stops, the session is cancelled automatically.
 
+## Heist chains
+
+`Heist` plays several minigames as one session. A bar shows the stages, the shared clock and the retries left.
+
+```lua
+local result = exports.fa_minigames:Heist({
+    scenario = 'bank',
+    difficulty = 'hard',
+    onStage = function(done, total, stage)
+        -- Optional: runs between stages with the UI closed and the clock paused.
+        -- Play an animation or move the player. Return false to stop the heist.
+    end
+})
+```
+
+Bundled scenarios:
+
+| Scenario | Stages | Easy | Medium | Hard |
+| --- | --- | --- | --- | --- |
+| `store` | Lockpick, Wires, Safecracker | 150 s, 2 retries | 110 s, 1 retry | 80 s, no retries |
+| `bank` | Fingerprint, NetworkHack, WireCutting, Drill | 200 s, 2 retries | 150 s, 1 retry | 110 s, 1 retry |
+| `jewelry` | Circuit, PinTumbler, FrequencyTuning | 160 s, 2 retries | 130 s, 1 retry | 100 s, no retries |
+
+`Heist('bank')` is enough for the medium preset. Add your own scenarios in `Config.Scenarios`, or pass `stages` directly:
+
+```lua
+local result = exports.fa_minigames:Heist({
+    title = 'Server room',
+    timeLimit = 90000,
+    maxFails = 1,
+    stages = {
+        'wires',
+        { game = 'binary', difficulty = 'easy', label = 'Override' },
+        { game = 'keypad', validate = function(code)
+            return lib.callback.await('my_resource:checkCode', false, code)
+        end }
+    }
+})
+```
+
+| Option | Description |
+| --- | --- |
+| `scenario` or `stages` | A scenario name, or 1-10 stages. A stage is a game name or a table with `game`, an optional `label` and any options of that game. |
+| `timeLimit` | Time shared by all stages, 10000-1800000 ms. Without it (and without a scenario) only the stage timeouts apply. |
+| `maxFails` | Failed stages that may be retried, 0-10. The next failure ends the heist. |
+| `title` | Name shown in the bar. |
+| `onStage` | Client function called between stages. |
+
+`difficulty`, `style`, `scale`, `theme`, `locale`, `sounds`, `compact`, `canContinue`, `coords` and `maxDistance` apply to every stage unless the stage sets its own. `queue` works as for single games.
+
+The result is `{ success, reason, completed, total, fails, stages }`. Each played entry in `stages` has `game`, `success`, `reason`, `attempts` and, when available, `data` or `code`. `reason` is `completed`, `failed`, `timeout`, `cancelled`, `interrupted`, `busy` or `invalid` (unknown scenario or game, explained in the client console).
+
+A `keypad` stage without `validate` accepts any four digits and returns them in `code`, so check it on your server.
+
 ## Difficulty presets
 
 Every game accepts `'easy'`, `'medium'`, or `'hard'`. Calling an export without arguments uses `medium`.
@@ -189,7 +249,7 @@ In the table below, "difficulty N" refers to the numeric `difficulty` option.
 
 ## Complete options reference
 
-All time values are in milliseconds. Numeric values are clamped to the ranges below, and non-numeric values fall back to the selected preset. The outer `timeout` of every game is clamped to 5000–600000 ms.
+All time values are in milliseconds. Numeric values are clamped to the ranges below, and non-numeric values fall back to the selected preset. The outer `timeout` of every game is clamped to 5000-600000 ms.
 
 Common options accepted by every options table:
 
@@ -199,38 +259,38 @@ Common options accepted by every options table:
 | `timeout` | number | preset-specific | Maximum lifetime of the complete session. |
 | `locale` | string | `Config.Locale` | Selects a table from `Locales`. |
 | `style` | `'classic'` or `'minimal'` | `Config.Style` | Visual style, see [Visual style](#visual-style). |
-| `scale` | number 0.5–2.0 | `Config.Scale` | UI size multiplier, see [UI scale](#ui-scale). |
+| `scale` | number 0.5-2.0 | `Config.Scale` | UI size multiplier, see [UI scale](#ui-scale). |
 | `theme` | table | `Config.Theme` | Per-call `main` and `accent` overrides. |
 | `compact` | boolean | `false` | Smaller presentation, see [Compact presentation](#compact-presentation). |
-| `sounds` | table | `Config.Sounds` | Per-call `enabled` and `volume` (0.0–1.0) overrides. |
+| `sounds` | table | `Config.Sounds` | Per-call `enabled` and `volume` (0.0-1.0) overrides. |
 | `queue` | boolean | `false` | Wait for the active session instead of returning `busy`. |
-| `canContinue` | function | — | Called every 250 ms; returning `false` ends the session with `interrupted`. |
-| `coords` + `maxDistance` | vector3 + number | — | Ends the session with `interrupted` once the player is farther than `maxDistance` from `coords`. |
+| `canContinue` | function | - | Called every 250 ms; returning `false` ends the session with `interrupted`. |
+| `coords` + `maxDistance` | vector3 + number | - | Ends the session with `interrupted` once the player is farther than `maxDistance` from `coords`. |
 
 Game-specific options and safe ranges:
 
 | Export | Options |
 | --- | --- |
-| `Drill` | `difficulty` 1–5, `timeout` |
+| `Drill` | `difficulty` 1-5, `timeout` |
 | `Keypad` | `title` up to 32 characters, `timeout`, client-only `validate(code)` |
-| `Skillbar` | `difficulty` 1–5, `rounds` 1–8, `timeout` |
-| `Sequence` | `length` 3–9, `previewInterval` 220–900, `timeout` |
-| `Lockpick` | `difficulty` 1–5, `timeout` |
-| `Pattern` | `length` 3–9, `previewDuration` 800–5000, `timeout` |
-| `Wires` | `channels` 3–5, `timeout` |
-| `Circuit` | `size` 3–5, `timeout` |
-| `Fingerprint` | `slices` 3–7, `timeout` |
-| `Terminal` | `entries` 12–30, `rounds` 1–6, `refreshInterval` 1000–60000, `timeLimit` 5000–300000, `timeout` |
-| `NetworkHack` | `size` 4–6, `previewDuration` 500–10000 ms, `maxErrors` 0–10 |
-| `Safecracker` | `positions` 1–8, `tolerance` 2–20 degrees, `maxErrors` 0–10 |
-| `FrequencyTuning` | `rounds` 1–8, `tolerance` 1–15 percent of each 0–100 slider, `holdDuration` 250–10000 ms |
-| `PinTumbler` | `pins` 3–7, `tolerance` 2–20 (of 100 pin travel), `maxErrors` 0–10, `bindingOrder` boolean |
-| `Binary` | `bits` 3–10, `rounds` 1–6, `maxErrors` 0–10, `showValues` boolean, `showSum` boolean |
-| `KeySequence` | `length` 3–16, `keys` 4–8 (from W A S D Q E R F), `timePerKey` 300–5000 ms, `maxErrors` 0–10 |
-| `ButtonMash` | `gain` 1–25 percent per press, `drain` 0–60 percent per second, `timeLimit` 2000–60000 ms, `key` a letter or `'random'` (default `E`) |
-| `CardPairs` | `pairs` 3–10, `maxMistakes` 0–50, `previewDuration` 0–10000 ms |
-| `Drift` | `count` 3–9, `speed` 0.3–4, `previewDuration` 1000–10000 ms, `maxErrors` 0–10 |
-| `WireCutting` | `wires` 4–8, `cuts` 1–4, `maxErrors` 0–5 |
+| `Skillbar` | `difficulty` 1-5, `rounds` 1-8, `timeout` |
+| `Sequence` | `length` 3-9, `previewInterval` 220-900, `timeout` |
+| `Lockpick` | `difficulty` 1-5, `timeout` |
+| `Pattern` | `length` 3-9, `previewDuration` 800-5000, `timeout` |
+| `Wires` | `channels` 3-5, `timeout` |
+| `Circuit` | `size` 3-5, `timeout` |
+| `Fingerprint` | `slices` 3-7, `timeout` |
+| `Terminal` | `entries` 12-30, `rounds` 1-6, `refreshInterval` 1000-60000, `timeLimit` 5000-300000, `timeout` |
+| `NetworkHack` | `size` 4-6, `previewDuration` 500-10000 ms, `maxErrors` 0-10 |
+| `Safecracker` | `positions` 1-8, `tolerance` 2-20 degrees, `maxErrors` 0-10 |
+| `FrequencyTuning` | `rounds` 1-8, `tolerance` 1-15 percent of each 0-100 slider, `holdDuration` 250-10000 ms |
+| `PinTumbler` | `pins` 3-7, `tolerance` 2-20 (of 100 pin travel), `maxErrors` 0-10, `bindingOrder` boolean |
+| `Binary` | `bits` 3-10, `rounds` 1-6, `maxErrors` 0-10, `showValues` boolean, `showSum` boolean |
+| `KeySequence` | `length` 3-16, `keys` 4-8 (from W A S D Q E R F), `timePerKey` 300-5000 ms, `maxErrors` 0-10 |
+| `ButtonMash` | `gain` 1-25 percent per press, `drain` 0-60 percent per second, `timeLimit` 2000-60000 ms, `key` a letter or `'random'` (default `E`) |
+| `CardPairs` | `pairs` 3-10, `maxMistakes` 0-50, `previewDuration` 0-10000 ms |
+| `Drift` | `count` 3-9, `speed` 0.3-4, `previewDuration` 1000-10000 ms, `maxErrors` 0-10 |
+| `WireCutting` | `wires` 4-8, `cuts` 1-4, `maxErrors` 0-5 |
 
 Default outer `timeout` per preset:
 
@@ -296,7 +356,7 @@ Applies to `NetworkHack` and `Safecracker`. `maxErrors` is the number of mistake
 
 ### Binary
 
-- **Controls:** click bits or press 1–9 and 0 (bits from the left), Enter to confirm.
+- **Controls:** click bits or press 1-9 and 0 (bits from the left), Enter to confirm.
 - **Rules:** a wrong confirmation counts as an error. Targets always need at least two set bits.
 
 ### KeySequence
@@ -326,7 +386,7 @@ Applies to `NetworkHack` and `Safecracker`. `maxErrors` is the number of mistake
 
 ### Sequence, Pattern and Wires
 
-- **Sequence:** mouse, or keys 1–6 (top row or numpad).
+- **Sequence:** mouse, or keys 1-6 (top row or numpad).
 - **Pattern:** mouse, or Tab into the grid, arrow keys to move and Enter/Space to select.
 - **Wires:** drag a lead onto a bus, or click (Enter/Space) a lead and then its bus.
 
@@ -362,7 +422,7 @@ Config.Scale = 1.25
 local result = exports.fa_minigames:Terminal({ scale = 1.25 })
 ```
 
-Values are clamped to 0.5–2.0, and a panel never grows beyond what fits on the screen.
+Values are clamped to 0.5-2.0, and a panel never grows beyond what fits on the screen.
 
 Players can also resize the minigames for themselves:
 
@@ -371,7 +431,7 @@ Players can also resize the minigames for themselves:
 /minigamescale reset
 ```
 
-The value (0.5–2.0) multiplies the server's size, is saved on the player's PC and applies from the next minigame. Without a value the command shows the current setting. The combined multiplier is also limited to 0.5–2.0.
+The value (0.5-2.0) multiplies the server's size, is saved on the player's PC and applies from the next minigame. Without a value the command shows the current setting. The combined multiplier is also limited to 0.5-2.0.
 
 ## Theme configuration
 
@@ -606,6 +666,8 @@ Use query parameters to open browser mocks:
 The preview toolbar selects the game, preset, language, and style; restarts create a fresh session, and results remain visible after completion. Browser presets, the default theme and translations are generated by `scripts/sync-preview.mjs`, which executes `shared/presets.lua`, `config.lua`, and every `locales/*.lua` file with fengari before dev, tests, typecheck, and build. Every locale must contain all English keys. Restart dev after editing these Lua files.
 
 The browser keypad accepts `1234` as its preview success code.
+
+The public playground is `playground.html` on the dev server. `npm run build:playground` writes the website to `web/playground-dist`, and the Playground workflow publishes it to [play.fascripts.com](https://play.fascripts.com) through GitHub Pages.
 
 ### Publishing a release
 
