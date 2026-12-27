@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## 1.4.0 - Unreleased
+## 1.4.0 - 2026-12-27
 
 - Added the `Heist` export: several minigames played as one session with a stage bar, a shared time limit, retries and an `onStage` callback between stages.
 - Added the `store`, `bank` and `jewelry` scenarios; add your own in `Config.Scenarios`.
