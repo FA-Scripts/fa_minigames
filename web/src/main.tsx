@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./styles.css";
 import "./games.css";
 import "./minimal.css";
+import "./heist.css";
 import {
   NetworkHack,
   Safecracker,
@@ -26,6 +27,7 @@ import {
 import previewData from "./preview-data.json";
 import { SessionGate } from "./session";
 import { ScaledStage } from "./scale";
+import { HeistBar, StageIntro, readHeist, type HeistInfo } from "./heist";
 import { localeText, playCue } from "./games/shared";
 
 type Game =
@@ -161,6 +163,9 @@ const readStyle = (value: unknown, fallback = previewData.style) =>
   previewData.styles.find((name) => name === value) ?? fallback;
 const browserMockScale = Math.min(previewData.scaleLimits[1], Math.max(previewData.scaleLimits[0],
   Number(browserParams.get("scale")) || previewData.scale));
+// The playground runs this page in an iframe and drives it with the same
+// messages the Lua client sends.
+const embedded = isBrowser && browserParams.has("embed") && window.parent !== window;
 const drillStartPosition = -12;
 
 async function nuiCallback(
@@ -715,12 +720,14 @@ function App() {
   const [language, setLanguage] = useState<PreviewLocale>(readPreviewLocale(browserParams.get('locale')));
   const [selection, setSelection] = useState<Game>(browserMockGame);
   const [previewStyle, setPreviewStyle] = useState(readStyle(browserParams.get('style')));
-  const [game, setGame] = useState<Game | null>(isBrowser ? browserMockGame : null);
+  const [game, setGame] = useState<Game | null>(isBrowser && !embedded ? browserMockGame : null);
   const initialOptions = () => ({ ...previewData.presets[browserMockGame][preset],
     compact: browserMockCompact, theme: browserMockTheme, locale: previewData.locales[language],
     style: previewStyle, scale: browserMockScale, sounds: previewData.sounds });
   const [options, setOptions] = useState<Record<string, unknown>>(initialOptions);
   const [requestId, setRequestId] = useState('browser-preview');
+  const [heist, setHeist] = useState<HeistInfo | null>(null);
+  const [introFor, setIntroFor] = useState<string | null>(null);
   const [result, setResult] = useState<Record<string, unknown> | null>(null);
   const gate = useRef(new SessionGate());
   const session = useRef(isBrowser ? 'browser-preview' : '');
@@ -756,8 +763,16 @@ function App() {
   }, [requestId]);
 
   useEffect(() => {
-    if (isBrowser) gate.current.open('browser-preview');
+    if (embedded) window.parent.postMessage({ type: 'fa-minigames:ready' }, '*');
+    else if (isBrowser) gate.current.open('browser-preview');
   }, []);
+
+  // Shows the stage card first; the minigame mounts once it is over.
+  useEffect(() => {
+    if (!heist || introFor !== requestId) return;
+    const timer = window.setTimeout(() => setIntroFor(null), heist.intro);
+    return () => window.clearTimeout(timer);
+  }, [heist, introFor, requestId]);
 
   const closeSession = useCallback((id: string) => {
     if (!gate.current.close(id)) return;
@@ -793,7 +808,9 @@ function App() {
   useEffect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
       const data = event.data;
-      if (!data || typeof data !== 'object' || !('action' in data) || !('requestId' in data) || typeof data.requestId !== 'string') return;
+      if (!data || typeof data !== 'object' || !('action' in data)) return;
+      if (data.action === 'heistEnd') return setHeist(null);
+      if (!('requestId' in data) || typeof data.requestId !== 'string') return;
       if (data.action === 'close') return closeSession(data.requestId);
       if (data.action !== 'open' || !('game' in data)) return;
       const nextGame = gameNames.find(name => name === data.game);
@@ -802,6 +819,9 @@ function App() {
       session.current = data.requestId;
       setOptions('options' in data && data.options && typeof data.options === 'object'
         ? Object.fromEntries(Object.entries(data.options)) : {});
+      const nextHeist = readHeist('heist' in data ? data.heist : null);
+      setHeist(nextHeist);
+      setIntroFor(nextHeist && nextHeist.intro > 0 ? data.requestId : null);
       setRequestId(data.requestId);
       setGame(nextGame);
     };
@@ -823,7 +843,9 @@ function App() {
     if (!isBrowser) return;
     const onResult = (event: Event) => {
       if (!(event instanceof CustomEvent) || !event.detail || typeof event.detail !== 'object') return;
-      if (event.detail.requestId === session.current) setResult(event.detail);
+      if (event.detail.requestId !== session.current) return;
+      setResult(event.detail);
+      if (embedded) window.parent.postMessage({ type: 'fa-minigames:result', result: event.detail }, '*');
     };
     window.addEventListener('preview-result', onResult);
     return () => window.removeEventListener('preview-result', onResult);
@@ -833,17 +855,21 @@ function App() {
     if (!isBrowser || !game) return;
     const timer = window.setTimeout(() => {
       if (!gate.current.claim(requestId)) return;
-      setResult({ success: false, reason: 'timeout', game, requestId });
+      const timedOut = { success: false, reason: 'timeout', game, requestId };
+      setResult(timedOut);
+      if (embedded) window.parent.postMessage({ type: 'fa-minigames:result', result: timedOut }, '*');
       closeSession(requestId);
-    }, Number(options.timeout) || 45000);
+    }, (Number(options.timeout) || 45000) + (heist?.intro ?? 0));
     return () => window.clearTimeout(timer);
-  }, [closeSession, game, options.timeout, requestId]);
+  }, [closeSession, game, heist, options.timeout, requestId]);
 
-  if (!game && !isBrowser) return null;
+  if (!game && !heist && (!isBrowser || embedded)) return null;
+  const inIntro = heist !== null && introFor === requestId;
   const themeStyle = createThemeStyle(options);
-  return <main className="overlay" data-style={readStyle(options.style, previewData.fallbackStyle)} style={themeStyle}>
+  return <main className={`overlay${heist ? " has-heist" : ""}`} data-style={readStyle(options.style, previewData.fallbackStyle)} style={themeStyle}>
     <div className="grain" />
-    {isBrowser && <nav className="preview-toolbar" aria-label={text('previewTitle', 'Minigame preview')}>
+    {heist && <HeistBar key={`bar-${requestId}`} heist={heist} options={options} running={game !== null && !inIntro} />}
+    {isBrowser && !embedded && <nav className="preview-toolbar" aria-label={text('previewTitle', 'Minigame preview')}>
       <label>{text('previewGame', 'Game')}<select value={selection} onChange={event => {
         const next = gameNames.find(name => name === event.target.value);
         if (next) startPreview(next);
@@ -857,7 +883,7 @@ function App() {
       <button onClick={() => startPreview()}>{text('previewRestart', 'Restart')}</button>
       <output aria-live="polite">{result ? `${text('previewResult', 'Result')}: ${JSON.stringify(result)}` : text('previewRunning', 'Game in progress')}</output>
     </nav>}
-    <ScaledStage key={requestId} multiplier={options.scale}>
+    {game && heist && inIntro ? <StageIntro key={`intro-${requestId}`} heist={heist} options={options} /> : <ScaledStage key={requestId} multiplier={options.scale}>
       {game === 'drill' && <Drill options={options} onComplete={completeStandardGame} />}
       {game === 'keypad' && <Keypad options={options} onClose={close} requestId={requestId} />}
       {game === 'skillbar' && <Skillbar options={options} onComplete={completeStandardGame} />}
@@ -878,7 +904,7 @@ function App() {
       {game === 'cardpairs' && <CardPairs options={options} onComplete={completeStandardGame} />}
       {game === 'drift' && <Drift options={options} onComplete={completeStandardGame} />}
       {game === 'wirecutting' && <WireCutting options={options} onComplete={completeStandardGame} />}
-    </ScaledStage>
+    </ScaledStage>}
   </main>;
 }
 

@@ -40,6 +40,9 @@ local function encode(value)
 end
 return encode({
   presets = FAMinigames.Presets,
+  scenarios = FAMinigames.Scenarios,
+  heistLimits = FAMinigames.HeistLimits,
+  optionLimits = FAMinigames.OptionLimits,
   fallbackTheme = FAMinigames.FallbackTheme,
   theme = Config.Theme,
   sounds = Config.Sounds or FAMinigames.FallbackSounds,
@@ -81,7 +84,15 @@ for (const [name, locale] of Object.entries(data.locales)) {
 
 const hex = /^#[0-9a-f]{6}$/i;
 // Lua arrays come back as objects keyed "1", "2", ...
-const styles = Object.keys(data.styles).sort((a, b) => a - b).map((key) => data.styles[key]);
+const list = (value) => Object.keys(value).sort((a, b) => a - b).map((key) => value[key]);
+const styles = list(data.styles);
+const mapValues = (value, fn) => Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fn(item)]));
+for (const [name, scenario] of Object.entries(data.scenarios)) {
+  scenario.stages = list(scenario.stages);
+  for (const game of scenario.stages) {
+    if (!data.presets[game]) throw new Error(`Scenario ${name} uses an unknown game: ${game}`);
+  }
+}
 const style = styles.includes(String(data.style).toLowerCase()) ? String(data.style).toLowerCase() : data.fallbackStyle;
 
 const theme = {
@@ -91,6 +102,9 @@ const theme = {
 
 writeFileSync(new URL('web/src/preview-data.json', root), `${JSON.stringify({
   presets: data.presets,
+  scenarios: data.scenarios,
+  heistIntro: data.heistLimits.intro,
+  optionLimits: mapValues(data.optionLimits, (limits) => mapValues(limits, list)),
   theme,
   fallbackTheme: data.fallbackTheme,
   sounds: data.sounds,
