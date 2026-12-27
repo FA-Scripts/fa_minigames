@@ -4,6 +4,7 @@ local activeTimeout
 local activeValidator
 local activeOwner
 local activeSession
+local activeHeist
 local validatingRequest
 local requestSequence = 0
 local pendingKeypadResult
@@ -18,6 +19,7 @@ local TIMEOUT_LIMITS = FAMinigames.TimeoutLimits
 local FALLBACK_SCALE = FAMinigames.FallbackScale
 local SCALE_LIMITS = FAMinigames.ScaleLimits
 local PLAYER_SCALE_KEY = 'fa_minigames:scale'
+local HEIST_LIMITS = FAMinigames.HeistLimits
 local FALLBACK_STYLE = FAMinigames.FallbackStyle
 local STYLES = {}
 for _, name in ipairs(FAMinigames.Styles) do STYLES[name] = true end
@@ -164,7 +166,8 @@ local function finishGame(result)
     validatingRequest = nil
     pendingKeypadResult = nil
 
-    SetNuiFocus(false, false)
+    -- A heist keeps focus between stages and releases it when it ends.
+    if not activeHeist then SetNuiFocus(false, false) end
     SendNUIMessage({ action = 'close', requestId = requestId })
     pending:resolve(result)
     return true
@@ -200,7 +203,7 @@ local function waitForTurn(owner)
     local ticket = { owner = owner }
     queue[#queue + 1] = ticket
 
-    while not ticket.cancelled and (activePromise or queue[1] ~= ticket) do
+    while not ticket.cancelled and (activePromise or activeHeist or queue[1] ~= ticket) do
         Wait(100)
     end
 
@@ -244,11 +247,10 @@ local function interruptionReason(session)
     return nil
 end
 
-local function runGame(game, options)
-    -- Must be read before any yield: the invoking context is lost afterwards.
-    local owner = GetInvokingResource and GetInvokingResource() or nil
+-- Returns nil once the caller may start, or the result to return instead.
+local function acquire(owner, options)
     local wantsQueue = type(options) == 'table' and options.queue == true
-    local busy = activePromise ~= nil or #queue > 0
+    local busy = activePromise ~= nil or activeHeist ~= nil or #queue > 0
 
     if busy and (not wantsQueue or not waitForTurn(owner)) then
         return {
@@ -258,8 +260,13 @@ local function runGame(game, options)
         }
     end
 
-    options = normalizeOptions(game, options)
-    local timeout = options.timeout
+    return nil
+end
+
+-- `heist` is the stage description for the NUI; its intro does not use up the
+-- stage timeout.
+local function playSession(game, options, owner, heist)
+    local timeout = options.timeout + (heist and heist.intro or 0)
     requestSequence = requestSequence + 1
     local requestId = ('%s:%s:%s'):format(game, GetGameTimer(), requestSequence)
     local nuiOptions = {}
@@ -287,7 +294,8 @@ local function runGame(game, options)
         action = 'open',
         game = game,
         requestId = requestId,
-        options = nuiOptions
+        options = nuiOptions,
+        heist = heist
     })
 
     SetTimeout(timeout, function()
@@ -308,6 +316,15 @@ local function runGame(game, options)
     end)
 
     return Citizen.Await(activePromise)
+end
+
+local function runGame(game, options)
+    -- Must be read before any yield: the invoking context is lost afterwards.
+    local owner = GetInvokingResource and GetInvokingResource() or nil
+    local refused = acquire(owner, options)
+    if refused then return refused end
+
+    return playSession(game, normalizeOptions(game, options), owner)
 end
 
 ---@param options 'easy'|'medium'|'hard'|table|nil preset name or drill options
@@ -368,11 +385,212 @@ local function buttonmash(options) return playStandardGame('buttonmash', options
 local function cardpairs(options) return playStandardGame('cardpairs', options) end
 local function drift(options) return playStandardGame('drift', options) end
 local function wirecutting(options) return playStandardGame('wirecutting', options) end
+
+local function releaseHeist()
+    activeHeist = nil
+    SendNUIMessage({ action = 'heistEnd' })
+    SetNuiFocus(false, false)
+end
+
+-- Also covers the time between stages, when no minigame is open.
+local function cancelHeist(reason)
+    local heist = activeHeist
+    if not heist then return end
+    heist.stopReason = reason
+    if activePromise then
+        cancelActiveGame(reason)
+    end
+    if activeHeist == heist then releaseHeist() end
+end
+
+local function shortText(value)
+    if type(value) ~= 'string' or value == '' or not utf8.len(value) then return nil end
+    local cut = utf8.offset(value, 49)
+    return cut and value:sub(1, cut - 1) or value
+end
+
+local function findScenario(name)
+    if type(name) ~= 'string' then return nil end
+    name = name:lower()
+    local custom = type(Config) == 'table' and type(Config.Scenarios) == 'table' and Config.Scenarios or {}
+    return custom[name] or FAMinigames.Scenarios[name], name
+end
+
+-- Options of the heist that every stage inherits unless it sets its own.
+local HEIST_SHARED_OPTIONS = {
+    'difficulty', 'style', 'scale', 'theme', 'locale', 'sounds', 'compact',
+    'canContinue', 'coords', 'maxDistance'
+}
+
+local function readStages(list, input)
+    if type(list) ~= 'table' or #list == 0 or #list > HEIST_LIMITS.stages then
+        return nil, ('a heist needs 1-%d stages'):format(HEIST_LIMITS.stages)
+    end
+
+    local stages = {}
+    for index, entry in ipairs(list) do
+        local options = {}
+        for _, key in ipairs(HEIST_SHARED_OPTIONS) do options[key] = input[key] end
+        if type(entry) == 'table' then
+            for key, value in pairs(entry) do options[key] = value end
+        end
+
+        local game = type(entry) == 'table' and entry.game or entry
+        game = type(game) == 'string' and game:lower() or nil
+        if not game or not PRESETS[game] then
+            return nil, ('stage %d has an unknown game "%s"'):format(index, tostring(game))
+        end
+
+        local label = shortText(options.label)
+        options.game, options.label, options.queue = nil, nil, nil
+        stages[index] = { game = game, label = label, options = options }
+    end
+    return stages
+end
+
+---@param options string|table scenario name, or `{ scenario | stages, difficulty, timeLimit, maxFails, title, onStage, ... }`
+---@return table result `{ success, reason, completed, total, fails, stages }`
+local function heist(options)
+    local owner = GetInvokingResource and GetInvokingResource() or nil
+    local input = type(options) == 'table' and options or { scenario = options }
+
+    local function result(success, reason, completed, total, fails, results)
+        return {
+            success = success,
+            reason = reason,
+            completed = completed or 0,
+            total = total or 0,
+            fails = fails or 0,
+            stages = results or {}
+        }
+    end
+
+    local scenario, scenarioName = findScenario(input.scenario)
+    if input.scenario ~= nil and not scenario then
+        print(('[fa_minigames] Heist: unknown scenario "%s"'):format(tostring(input.scenario)))
+        return result(false, 'invalid')
+    end
+    scenario = scenario or {}
+
+    local stages, problem = readStages(input.stages or scenario.stages, input)
+    if not stages then
+        print(('[fa_minigames] Heist: %s'):format(problem))
+        return result(false, 'invalid')
+    end
+
+    local presetName = type(input.difficulty) == 'string' and input.difficulty:lower() or DEFAULT_PRESET
+    local presets = type(scenario.presets) == 'table' and scenario.presets or {}
+    local preset = presets[presetName] or presets[DEFAULT_PRESET] or {}
+
+    local maxFails = finiteNumber(input.maxFails, preset.maxFails or 0, 0, HEIST_LIMITS.maxFails, true)
+    local remaining = input.timeLimit
+    if remaining == nil then remaining = preset.timeLimit end
+    if type(remaining) == 'number' and remaining > 0 then
+        remaining = finiteNumber(remaining, 120000, HEIST_LIMITS.timeLimit[1], HEIST_LIMITS.timeLimit[2], true)
+    else
+        remaining = nil
+    end
+
+    local refused = acquire(owner, input)
+    if refused then return result(false, refused.reason, 0, #stages) end
+
+    local session = { owner = owner }
+    activeHeist = session
+
+    local onStage = isCallable(input.onStage) and input.onStage or nil
+    local stageList, results = {}, {}
+    for index, stage in ipairs(stages) do
+        stageList[index] = { game = stage.game, label = stage.label }
+    end
+
+    local fails, index = 0, 1
+
+    local function finish(success, reason)
+        if activeHeist == session then releaseHeist() end
+        return result(success, reason, index - 1, #stages, fails, results)
+    end
+
+    while index <= #stages do
+        local stage = stages[index]
+        local entry = results[index]
+        if not entry then
+            entry = { game = stage.game, attempts = 0, success = false }
+            results[index] = entry
+        end
+        entry.attempts = entry.attempts + 1
+
+        local stageOptions = normalizeOptions(stage.game, stage.options)
+        -- The heist clock may end a stage before the stage's own timeout.
+        local clockEndsStage = remaining ~= nil and remaining <= stageOptions.timeout
+        if clockEndsStage then stageOptions.timeout = remaining end
+
+        local intro = HEIST_LIMITS.intro
+        local startedAt = GetGameTimer() + intro
+        local outcome = playSession(stage.game, stageOptions, owner, {
+            index = index,
+            title = shortText(input.title) or shortText(scenario.title),
+            scenario = scenarioName,
+            stages = stageList,
+            fails = fails,
+            maxFails = maxFails,
+            retry = entry.attempts > 1,
+            remaining = remaining,
+            intro = intro
+        })
+
+        if remaining then
+            remaining = math.max(0, remaining - math.max(0, GetGameTimer() - startedAt))
+        end
+
+        -- An unvalidated keypad only collects the code; the caller checks it.
+        entry.success = outcome.success == true
+            or (stage.game == 'keypad' and outcome.submitted == true and not outcome.validated)
+        entry.reason = outcome.reason or 'failed'
+        entry.data = type(outcome.data) == 'table' and outcome.data or nil
+        entry.code = type(outcome.code) == 'string' and outcome.code or nil
+
+        if session.stopReason then return finish(false, session.stopReason) end
+
+        if entry.success then
+            index = index + 1
+
+            if onStage and index <= #stages then
+                -- Hand control back so the resource can play an animation or
+                -- move the player. The heist clock is paused meanwhile.
+                SendNUIMessage({ action = 'heistEnd' })
+                SetNuiFocus(false, false)
+                local ok, allowed = pcall(onStage, index - 1, #stages, entry)
+                if session.stopReason then return finish(false, session.stopReason) end
+                if not ok then
+                    print(('[fa_minigames] Heist onStage failed and will be ignored: %s'):format(tostring(allowed)))
+                    onStage = nil
+                elseif allowed == false then
+                    return finish(false, 'interrupted')
+                end
+            end
+        elseif entry.reason == 'cancelled' or entry.reason == 'interrupted' then
+            return finish(false, entry.reason)
+        elseif entry.reason == 'timeout' and clockEndsStage then
+            return finish(false, 'timeout')
+        else
+            fails = fails + 1
+            if fails > maxFails then return finish(false, 'failed') end
+        end
+
+        if remaining and remaining <= 0 and index <= #stages then
+            return finish(false, 'timeout')
+        end
+    end
+
+    return finish(true, 'completed')
+end
+
 local function cancel()
     cancelQueued()
+    cancelHeist('cancelled')
     cancelActiveGame('cancelled')
 end
-local function isActive() return activePromise ~= nil end
+local function isActive() return activePromise ~= nil or activeHeist ~= nil end
 
 local DEBUG_GAMES = {
     drill = drill,
@@ -451,10 +669,22 @@ TriggerEvent('chat:addSuggestion', '/minigamescale', scaleText('scaleHelp', 1.0)
 if Config.Debug == true then
     RegisterCommand('faminigame', function(_, args)
         local gameName = type(args[1]) == 'string' and args[1]:lower() or nil
+
+        if gameName == 'heist' then
+            CreateThread(function()
+                local outcome = heist({ scenario = args[2] or 'store', difficulty = args[3] })
+                showMessage(('Heist finished: success=%s, reason=%s, stages=%d/%d, fails=%d'):format(
+                    tostring(outcome.success), outcome.reason, outcome.completed, outcome.total, outcome.fails
+                ))
+            end)
+            return
+        end
+
         local game = gameName and DEBUG_GAMES[gameName] or nil
 
         if not game then
             showMessage('Usage: /faminigame <game> [easy|medium|hard] [compact]')
+            showMessage('Usage: /faminigame heist <store|bank|jewelry> [easy|medium|hard]')
             showMessage('Games: drill, keypad, skillbar, sequence, lockpick, pattern, wires, circuit, fingerprint, terminal, networkhack, safecracker, frequencytuning, pintumbler, binary, keysequence, buttonmash, cardpairs, drift, wirecutting')
             return
         end
@@ -519,6 +749,7 @@ exports('ButtonMash', buttonmash)
 exports('CardPairs', cardpairs)
 exports('Drift', drift)
 exports('WireCutting', wirecutting)
+exports('Heist', heist)
 exports('Cancel', cancel)
 exports('IsActive', isActive)
 
@@ -619,6 +850,7 @@ end)
 AddEventHandler('onResourceStop', function(resource)
     if resource == GetCurrentResourceName() then
         cancelQueued()
+        cancelHeist('cancelled')
         cancelActiveGame('cancelled')
         SetNuiFocus(false, false)
         return
@@ -627,6 +859,9 @@ AddEventHandler('onResourceStop', function(resource)
     -- The resource that started (or queued) a minigame is gone: nobody is left
     -- to receive the result, so do not leave the player stuck in the NUI.
     cancelQueued(resource)
+    if activeHeist and activeHeist.owner == resource then
+        cancelHeist('cancelled')
+    end
     if activePromise and activeOwner == resource then
         cancelActiveGame('cancelled')
     end

@@ -131,6 +131,44 @@ FAMinigames.Presets = {
     }
 }
 
+-- Ready-made chains for the Heist export. Add your own in Config.Scenarios.
+-- timeLimit is shared by all stages; maxFails is how many failed stages may be
+-- retried before the whole heist fails.
+FAMinigames.Scenarios = {
+    store = {
+        stages = { 'lockpick', 'wires', 'safecracker' },
+        presets = {
+            easy = { timeLimit = 150000, maxFails = 2 },
+            medium = { timeLimit = 110000, maxFails = 1 },
+            hard = { timeLimit = 80000, maxFails = 0 }
+        }
+    },
+    bank = {
+        stages = { 'fingerprint', 'networkhack', 'wirecutting', 'drill' },
+        presets = {
+            easy = { timeLimit = 200000, maxFails = 2 },
+            medium = { timeLimit = 150000, maxFails = 1 },
+            hard = { timeLimit = 110000, maxFails = 1 }
+        }
+    },
+    jewelry = {
+        stages = { 'circuit', 'pintumbler', 'frequencytuning' },
+        presets = {
+            easy = { timeLimit = 160000, maxFails = 2 },
+            medium = { timeLimit = 130000, maxFails = 1 },
+            hard = { timeLimit = 100000, maxFails = 0 }
+        }
+    }
+}
+
+-- intro: how long the stage card is shown before each stage (milliseconds).
+FAMinigames.HeistLimits = {
+    stages = 10,
+    maxFails = 10,
+    timeLimit = { 10000, 1800000 },
+    intro = 1600
+}
+
 -- { minimum, maximum, integer }
 FAMinigames.OptionLimits = {
     networkhack = { size = { 4, 6, true }, previewDuration = { 500, 10000, true }, maxErrors = { 0, 10, true } },

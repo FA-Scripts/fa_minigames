@@ -31,7 +31,7 @@ export function Safecracker({ options, onComplete }: GameProps) {
       const nextErrors = ++currentErrors.current;
       direction.current = 0;
       setErrors(nextErrors);
-      setFeedback(text('safeWrongDirection', 'WRONG DIRECTION — turn the dial as indicated.'));
+      setFeedback(text('safeWrongDirection', 'WRONG DIRECTION - turn the dial as indicated.'));
       if (nextErrors <= maxErrors) playCue(options, 'error');
       if (nextErrors > maxErrors) {
         finished.current = true;
@@ -63,7 +63,7 @@ export function Safecracker({ options, onComplete }: GameProps) {
     setErrors(nextErrors);
     direction.current = 0;
     if (nextCompleted < positions && nextErrors <= maxErrors) playCue(options, correct ? 'step' : 'error');
-    setFeedback(correct ? text('safeAccepted', 'POSITION ACCEPTED') : text('safeMiss', 'POSITION MISSED — follow the direction and proximity indicator.'));
+    setFeedback(correct ? text('safeAccepted', 'POSITION ACCEPTED') : text('safeMiss', 'POSITION MISSED - follow the direction and proximity indicator.'));
     if (nextCompleted === positions || nextErrors > maxErrors) {
       finished.current = true;
       onComplete(nextCompleted === positions, {

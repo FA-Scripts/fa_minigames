@@ -371,6 +371,249 @@
       }
     }
   },
+  "scenarios": {
+    "bank": {
+      "presets": {
+        "easy": {
+          "maxFails": 2,
+          "timeLimit": 200000
+        },
+        "hard": {
+          "maxFails": 1,
+          "timeLimit": 110000
+        },
+        "medium": {
+          "maxFails": 1,
+          "timeLimit": 150000
+        }
+      },
+      "stages": [
+        "fingerprint",
+        "networkhack",
+        "wirecutting",
+        "drill"
+      ]
+    },
+    "jewelry": {
+      "presets": {
+        "easy": {
+          "maxFails": 2,
+          "timeLimit": 160000
+        },
+        "hard": {
+          "maxFails": 0,
+          "timeLimit": 100000
+        },
+        "medium": {
+          "maxFails": 1,
+          "timeLimit": 130000
+        }
+      },
+      "stages": [
+        "circuit",
+        "pintumbler",
+        "frequencytuning"
+      ]
+    },
+    "store": {
+      "presets": {
+        "easy": {
+          "maxFails": 2,
+          "timeLimit": 150000
+        },
+        "hard": {
+          "maxFails": 0,
+          "timeLimit": 80000
+        },
+        "medium": {
+          "maxFails": 1,
+          "timeLimit": 110000
+        }
+      },
+      "stages": [
+        "lockpick",
+        "wires",
+        "safecracker"
+      ]
+    }
+  },
+  "heistIntro": 1600,
+  "optionLimits": {
+    "binary": {
+      "bits": [
+        3,
+        10,
+        true
+      ],
+      "maxErrors": [
+        0,
+        10,
+        true
+      ],
+      "rounds": [
+        1,
+        6,
+        true
+      ]
+    },
+    "buttonmash": {
+      "drain": [
+        0,
+        60
+      ],
+      "gain": [
+        1,
+        25
+      ],
+      "timeLimit": [
+        2000,
+        60000,
+        true
+      ]
+    },
+    "cardpairs": {
+      "maxMistakes": [
+        0,
+        50,
+        true
+      ],
+      "pairs": [
+        3,
+        10,
+        true
+      ],
+      "previewDuration": [
+        0,
+        10000,
+        true
+      ]
+    },
+    "drift": {
+      "count": [
+        3,
+        9,
+        true
+      ],
+      "maxErrors": [
+        0,
+        10,
+        true
+      ],
+      "previewDuration": [
+        1000,
+        10000,
+        true
+      ],
+      "speed": [
+        0.3,
+        4
+      ]
+    },
+    "frequencytuning": {
+      "holdDuration": [
+        250,
+        10000,
+        true
+      ],
+      "rounds": [
+        1,
+        8,
+        true
+      ],
+      "tolerance": [
+        1,
+        15
+      ]
+    },
+    "keysequence": {
+      "keys": [
+        4,
+        8,
+        true
+      ],
+      "length": [
+        3,
+        16,
+        true
+      ],
+      "maxErrors": [
+        0,
+        10,
+        true
+      ],
+      "timePerKey": [
+        300,
+        5000,
+        true
+      ]
+    },
+    "networkhack": {
+      "maxErrors": [
+        0,
+        10,
+        true
+      ],
+      "previewDuration": [
+        500,
+        10000,
+        true
+      ],
+      "size": [
+        4,
+        6,
+        true
+      ]
+    },
+    "pintumbler": {
+      "maxErrors": [
+        0,
+        10,
+        true
+      ],
+      "pins": [
+        3,
+        7,
+        true
+      ],
+      "tolerance": [
+        2,
+        20
+      ]
+    },
+    "safecracker": {
+      "maxErrors": [
+        0,
+        10,
+        true
+      ],
+      "positions": [
+        1,
+        8,
+        true
+      ],
+      "tolerance": [
+        2,
+        20
+      ]
+    },
+    "wirecutting": {
+      "cuts": [
+        1,
+        4,
+        true
+      ],
+      "maxErrors": [
+        0,
+        5,
+        true
+      ],
+      "wires": [
+        4,
+        8,
+        true
+      ]
+    }
+  },
   "theme": {
     "main": "#0B0B0F",
     "accent": "#8D4FE8"
@@ -472,6 +715,33 @@
       "frequencyStatus": "CHANNEL {round}/{rounds}",
       "frequencyTitle": "Tune the carrier",
       "frequencyWave": "Reference and current signal waveforms",
+      "game_binary": "Binary",
+      "game_buttonmash": "Button mash",
+      "game_cardpairs": "Card pairs",
+      "game_circuit": "Circuit",
+      "game_drift": "Drift",
+      "game_drill": "Drill",
+      "game_fingerprint": "Fingerprint",
+      "game_frequencytuning": "Frequency tuning",
+      "game_keypad": "Keypad",
+      "game_keysequence": "Key sequence",
+      "game_lockpick": "Lockpick",
+      "game_networkhack": "Network hack",
+      "game_pattern": "Pattern",
+      "game_pintumbler": "Pin tumbler",
+      "game_safecracker": "Safecracker",
+      "game_sequence": "Sequence",
+      "game_skillbar": "Skillbar",
+      "game_terminal": "Terminal",
+      "game_wirecutting": "Wire cutting",
+      "game_wires": "Wires",
+      "heistRetries": "Retries left: {left}",
+      "heistRetry": "Try again",
+      "heistScenario_bank": "Bank vault",
+      "heistScenario_jewelry": "Jewelry store",
+      "heistScenario_store": "Store robbery",
+      "heistStage": "Stage {stage} of {total}",
+      "heistTitle": "Heist",
       "keypadClear": "CLR",
       "keypadClearLabel": "Clear code",
       "keypadConfirm": "Confirm code",
@@ -657,6 +927,33 @@
       "frequencyStatus": "KANAŁ {round}/{rounds}",
       "frequencyTitle": "Dostrój sygnał",
       "frequencyWave": "Wykres sygnału wzorcowego i aktualnego",
+      "game_binary": "Kod binarny",
+      "game_buttonmash": "Szybkie klikanie",
+      "game_cardpairs": "Pary kart",
+      "game_circuit": "Obwód",
+      "game_drift": "Dryf",
+      "game_drill": "Wiertarka",
+      "game_fingerprint": "Odcisk palca",
+      "game_frequencytuning": "Strojenie sygnału",
+      "game_keypad": "Klawiatura",
+      "game_keysequence": "Sekwencja klawiszy",
+      "game_lockpick": "Wytrych",
+      "game_networkhack": "Włamanie do sieci",
+      "game_pattern": "Wzór",
+      "game_pintumbler": "Zapadki",
+      "game_safecracker": "Sejf",
+      "game_sequence": "Sekwencja",
+      "game_skillbar": "Pasek refleksu",
+      "game_terminal": "Terminal",
+      "game_wirecutting": "Cięcie przewodów",
+      "game_wires": "Przewody",
+      "heistRetries": "Pozostałe próby: {left}",
+      "heistRetry": "Spróbuj ponownie",
+      "heistScenario_bank": "Skarbiec banku",
+      "heistScenario_jewelry": "Jubiler",
+      "heistScenario_store": "Napad na sklep",
+      "heistStage": "Etap {stage} z {total}",
+      "heistTitle": "Napad",
       "keypadClear": "WYC",
       "keypadClearLabel": "Wyczyść kod",
       "keypadConfirm": "Potwierdź kod",

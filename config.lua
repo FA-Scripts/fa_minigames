@@ -25,6 +25,17 @@ Config.Sounds = {
     volume = 0.6
 }
 
+-- Your own chains for exports.fa_minigames:Heist('name'). Names are lowercase;
+-- a scenario called store, bank or jewelry replaces the bundled one.
+-- Each stage is a game name or a table with `game`, `label` and its options.
+Config.Scenarios = {
+    -- atm = {
+    --     title = 'ATM',
+    --     stages = { 'wires', { game = 'binary', difficulty = 'easy', label = 'Override' } },
+    --     presets = { medium = { timeLimit = 60000, maxFails = 1 } }
+    -- }
+}
+
 -- Situations that automatically end an active minigame.
 -- death returns reason 'cancelled'; the others return 'interrupted'.
 Config.Interrupt = {

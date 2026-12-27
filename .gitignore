@@ -10,3 +10,4 @@ web/scripts/test-theme.mjs
 web/tests/*
 docs/TESTING.md
 build/
+web/playground-dist/

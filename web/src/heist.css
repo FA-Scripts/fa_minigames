@@ -1,0 +1,58 @@
+/* Heist progress bar and stage card. --hu follows the 1080p-based game scale. */
+.overlay.has-heist {
+  --hu: max(1px, min(calc(100vw / 1920), calc(100vh / 1080)));
+  padding-top: calc(84 * var(--hu));
+}
+.heist-bar {
+  position: fixed;
+  top: calc(20 * var(--hu));
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: calc(24 * var(--hu));
+  max-width: calc(100vw - 32px);
+  padding: calc(12 * var(--hu)) calc(20 * var(--hu));
+  color: #f7f7fb;
+  background: var(--theme-main);
+  border: 1px solid var(--theme-main-elevated);
+  border-radius: calc(8 * var(--hu));
+  font-size: calc(14 * var(--hu));
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.heist-bar ol { display: flex; gap: calc(8 * var(--hu)); min-width: 0; margin: 0; padding: 0; list-style: none; }
+.heist-bar li {
+  min-width: calc(92 * var(--hu));
+  padding-top: calc(7 * var(--hu));
+  color: rgba(247, 247, 251, .62);
+  border-top: calc(3 * var(--hu)) solid var(--theme-main-elevated);
+  font-size: calc(12 * var(--hu));
+}
+.heist-bar li.is-done { border-color: var(--theme-accent-dark); }
+.heist-bar li.is-current { color: #fff; border-color: var(--theme-accent-light); }
+.heist-bar__retries { color: rgba(247, 247, 251, .72); font-size: calc(12 * var(--hu)); }
+.heist-bar time { min-width: 3.2em; font-size: calc(20 * var(--hu)); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.heist-bar time.is-low { color: #ff7d89; }
+.heist-intro { color: #f7f7fb; text-align: center; animation: heist-intro-in .22s ease-out; }
+.heist-intro p { margin: 0; color: var(--theme-accent-light); font-size: calc(18 * var(--hu)); }
+.heist-intro.is-retry p { color: #ff7d89; }
+.heist-intro h1 { margin: calc(8 * var(--hu)) 0 calc(22 * var(--hu)); font-size: calc(48 * var(--hu)); line-height: 1.1; }
+.heist-intro i {
+  display: block;
+  width: calc(220 * var(--hu));
+  height: calc(3 * var(--hu));
+  margin: 0 auto;
+  background: var(--theme-accent-light);
+  transform-origin: left;
+  animation: heist-intro-bar linear both;
+}
+@keyframes heist-intro-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes heist-intro-bar { from { transform: scaleX(0); } }
+@media (max-width: 760px) {
+  .heist-bar { gap: 14px; }
+  .heist-bar li { min-width: 24px; }
+  .heist-bar li:not(.is-current) span { display: none; }
+}
+@media (max-width: 480px) { .heist-bar strong { display: none; } }
+@media (prefers-reduced-motion: reduce) { .heist-intro { animation: none; } }
